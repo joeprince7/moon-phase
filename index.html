@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="Joeprince">
 <style>*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>月相、日月食與水星逆行</title>
+<title>月相、日月食、水星逆行與四季太陽</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=LXGW+WenKai+TC:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -15,6 +15,7 @@ html,body{background:#0b1020;color:#e8ecf7;transition:background .25s}
 body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 body[data-tab="ecl"]{background:#1d0d09}
 body[data-tab="mer"]{background:#0c1917}
+body[data-tab="sun"]{background:#17121f}
 .tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:4px;padding-inline:16px;padding-block:10px 0;background:inherit;border-bottom:1px solid rgba(255,255,255,.12)}
 .tabs button{font:inherit;font-size:15px;font-weight:700;color:rgba(232,236,247,.65);background:transparent;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;padding:8px 18px;cursor:pointer}
 .tabs button:hover{color:#fff}
@@ -22,6 +23,7 @@ body[data-tab="mer"]{background:#0c1917}
 body[data-tab="moon"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 #7fd1ff}
 body[data-tab="ecl"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 #ffd955}
 body[data-tab="mer"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 #6fd6b0}
+body[data-tab="sun"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 #ff8f66}
 .tabs button:focus-visible{outline:2px solid #ffd955;outline-offset:2px}
 #moon{padding-inline:16px;padding-block:12px}
 /* ===== 月相 ===== */
@@ -199,6 +201,77 @@ body[data-tab="mer"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 
   #mer .o3{order:3}
 }
 
+/* ===== 四季太陽 ===== */
+
+/* 版面：左邊公轉圖（可拖地球）與數據，右邊是同一天的天空軌跡與正午影子；下方是四季對照表。 */
+#sun{
+  --bg:#17121f; --panel:#221b2e; --line:#3d3150; --fg:#f0eaf6; --muted:#aa9dbd;
+  --gold:#ffd955; --summer:#ff8f66; --equi:#8fdc9a; --winter:#83bbff;
+  --f-display:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;color-scheme:dark;
+}
+#sun{scroll-margin-top:60px}
+#sun .wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:16px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#sun .head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+#sun h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,3.4vw,34px);line-height:1.25;margin:0}
+#sun .by{color:var(--muted)}
+#sun header p{margin:2px 0 0;color:var(--muted);max-width:64ch}
+#sun .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+#sun .side{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+#sun .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+#sun h2{font-family:var(--f-display);font-size:19px;margin:0 0 8px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:0 8px;flex-wrap:wrap}
+#sun h2 small{font-family:var(--f-body);font-size:12px;color:var(--muted);font-weight:400}
+#sun canvas{display:block;width:100%;border-radius:6px;background:#0f0b16}
+#sun #s-orb{aspect-ratio:6/5;touch-action:pan-y;cursor:grab}
+#sun .view{margin-top:10px}
+#sun #s-dome{aspect-ratio:3/2}
+#sun #s-noon{aspect-ratio:2/1}
+#sun .controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#sun .controls+.controls{margin-top:10px}
+#sun button{font:inherit;font-size:14px;color:var(--fg);background:#33284a;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+#sun button:hover{border-color:var(--gold)}
+#sun button:focus-visible,#sun input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#sun button.primary{background:var(--gold);color:#221a00;border-color:var(--gold);font-weight:700;min-width:72px}
+#sun .btns{display:flex;flex-wrap:wrap;gap:8px}
+#sun .btns button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#17121f;font-weight:700}
+#sun .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#sun .seg button{border:0;border-radius:0;background:transparent}
+#sun .seg button[aria-pressed="true"]{background:#6a559a;color:#fff;font-weight:700}
+#sun .seg button:focus-visible{outline-offset:-3px}
+#sun label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+#sun input[type=range]{width:120px;accent-color:var(--gold)}
+#sun label.time{display:flex;margin-top:10px}
+#sun label.time input{flex:1;min-width:0}
+#sun .mono{font-family:var(--f-mono);font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums}
+#sun .banner{margin-bottom:10px;padding:8px 10px;border-radius:6px;font-weight:700;font-size:14px;border:1px solid var(--c,var(--line));color:var(--c,var(--fg))}
+#sun dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0}
+#sun dt{color:var(--muted)}
+#sun dd{margin:0;font-variant-numeric:tabular-nums}
+#sun .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);margin-top:8px}
+#sun .legend i{display:inline-block;width:18px;height:0;border-top:3px solid;margin-right:5px;vertical-align:4px}
+#sun .tablewrap{overflow-x:auto}
+#sun table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+#sun th,#sun td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:center}
+#sun tbody th{text-align:left;color:var(--muted);font-weight:500;white-space:nowrap}
+#sun thead th{font-weight:700;color:var(--c)}
+#sun td.on,#sun thead th.on{background:#33284a}
+#sun .explain{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+#sun h3{font-family:var(--f-display);font-size:18px;margin:0 0 4px}
+#sun .explain p{margin:0;color:var(--muted)}
+#sun footer{color:var(--muted);font-size:12px}
+@media (max-width:880px){
+  #sun .grid{grid-template-columns:minmax(0,1fr)}
+  #sun .side{display:contents}
+  #sun .o3{order:3}
+}
+@media (max-width:520px){#sun #s-orb{aspect-ratio:1/1}}
+@media (max-width:480px){
+  .tabs{padding-inline:8px}
+  .tabs button{padding:8px 7px;white-space:nowrap}
+}
+
 </style>
 </head>
 <body data-tab="moon">
@@ -206,6 +279,7 @@ body[data-tab="mer"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 
   <button role="tab" id="tab-moon" aria-controls="moon" aria-selected="true">月相</button>
   <button role="tab" id="tab-ecl" aria-controls="ecl" aria-selected="false">日食與月食</button>
   <button role="tab" id="tab-mer" aria-controls="mer" aria-selected="false">水星逆行</button>
+  <button role="tab" id="tab-sun" aria-controls="sun" aria-selected="false">四季太陽</button>
 </nav>
 
 <section id="moon" role="tabpanel" aria-labelledby="tab-moon">
@@ -1416,9 +1490,484 @@ requestAnimationFrame(frame);
 </script>
 </section>
 
+<section id="sun" role="tabpanel" aria-labelledby="tab-sun" hidden>
+<div class="wrap">
+  <header>
+    <div class="head"><h1>四季的太陽位置</h1><span class="by">作者：Joeprince</span></div>
+    <p>拖著地球繞太陽走，或直接選一個節氣。拖動圖上空白處，可以從不同角度看四季。小人站在北回歸線上，天空圖是他當天看到的太陽。</p>
+  </header>
+
+  <div class="grid">
+    <div class="side">
+      <section class="panel">
+        <h2>地球公轉位置 <small>地軸永遠朝同一邊傾斜 23.5°</small></h2>
+        <canvas id="s-orb" aria-label="地球在春分、夏至、秋分、冬至的公轉位置，可拖動地球，也可拖動空白處旋轉視角"></canvas>
+        <div class="legend">
+          <span><i style="border-color:#ff6b4a;border-top-style:dashed"></i>赤道</span>
+          <span><i style="border-color:#8fb4ff;border-top-style:dotted"></i>南、北回歸線</span>
+          <span><i style="border-color:#fff;border-top-width:2px"></i>地軸</span>
+          <span>大小與距離未按比例</span>
+        </div>
+        <div class="controls view">
+          <span class="btns" role="group" aria-label="視角">
+            <button data-v="0,34">斜看</button>
+            <button data-v="0,90">從北方往下看</button>
+            <button data-v="0,5">從側面看</button>
+          </span>
+          <label>旋轉 <input type="range" id="s-az" min="-180" max="180" step="1" value="0"> <span class="mono" id="s-azVal"></span></label>
+          <label>俯視 <input type="range" id="s-el" min="0" max="90" step="1" value="34"> <span class="mono" id="s-elVal"></span></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="controls">
+          <div class="btns" role="group" aria-label="節氣">
+            <button data-s="0" style="--c:var(--equi)">春分</button>
+            <button data-s="90" style="--c:var(--summer)">夏至</button>
+            <button data-s="180" style="--c:var(--equi)">秋分</button>
+            <button data-s="270" style="--c:var(--winter)">冬至</button>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="primary" id="s-play">暫停</button>
+          <span class="seg" role="group" aria-label="動畫內容">
+            <button id="s-day" aria-pressed="true">看一天</button>
+            <button id="s-year" aria-pressed="false">看一年的正午</button>
+          </span>
+          <label>速度 <input type="range" id="s-speed" min="0.5" max="3" step="0.5" value="1"> <span class="mono" id="s-speedVal"></span></label>
+        </div>
+      </section>
+
+      <section class="panel o3">
+        <div class="banner" id="s-banner"></div>
+        <dl>
+          <dt>日期</dt><dd id="s-date"></dd>
+          <dt>太陽直射</dt><dd id="s-sub"></dd>
+          <dt>日出</dt><dd id="s-rise"></dd>
+          <dt>正午仰角</dt><dd id="s-alt"></dd>
+          <dt>日落</dt><dd id="s-set"></dd>
+          <dt>白天長度</dt><dd id="s-len"></dd>
+        </dl>
+      </section>
+    </div>
+
+    <div class="side">
+      <section class="panel">
+        <h2>小人看到的太陽軌跡 <small>從東方往西看，南在左、北在右</small></h2>
+        <canvas id="s-dome" aria-label="天空半球上夏至、春秋分、冬至的太陽軌跡"></canvas>
+        <label class="time">時間 <input type="range" id="s-time" min="5" max="19" step="0.05" value="12"> <span class="mono" id="s-timeVal"></span></label>
+        <div class="legend">
+          <span><i style="border-color:var(--summer)"></i>夏至</span>
+          <span><i style="border-color:var(--equi)"></i>春分、秋分</span>
+          <span><i style="border-color:var(--winter)"></i>冬至</span>
+          <span><i style="border-color:var(--gold)"></i>這一天</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>正午的太陽在哪一格？ <small>一格是 23.5°</small></h2>
+        <canvas id="s-noon" aria-label="正午太陽的仰角與影子長度"></canvas>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>四季對照表 <small>北回歸線，數值依課本</small></h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th scope="col" style="color:var(--muted);text-align:left">節氣</th><th scope="col" style="--c:var(--summer)">夏至</th><th scope="col" style="--c:var(--equi)">春分、秋分</th><th scope="col" style="--c:var(--winter)">冬至</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">日出方位</th><td>東偏北 23.5°</td><td>正東方</td><td>東偏南 23.5°</td></tr>
+        <tr><th scope="row">正午的位置</th><td>頭頂（正上方）</td><td>南方（南 1 格）</td><td>南方（南 2 格，一年中最低）</td></tr>
+        <tr><th scope="row">正午的仰角</th><td>90°</td><td>66.5°</td><td>43°</td></tr>
+        <tr><th scope="row">日落方位</th><td>西偏北 23.5°</td><td>正西方</td><td>西偏南 23.5°</td></tr>
+        <tr><th scope="row">正午影長</th><td>最短</td><td>中間（向北）</td><td>最長（向北）</td></tr>
+        <tr><th scope="row">影長與身高比較</th><td>幾乎看不見影子</td><td>影長 &lt; 身高</td><td>影長 ≒ 身高</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="explain">
+    <div class="panel"><h3>地軸的方向不變</h3><p>地球繞太陽走時，地軸一直朝同一邊傾斜。夏至時北半球傾向太陽，冬至時北半球背向太陽，所以太陽直射的地方會在南、北回歸線之間來回移動。</p></div>
+    <div class="panel"><h3>用「格」來記</h3><p>赤道到南、北回歸線各是一格，也就是 23.5°。小人在北回歸線：夏至直射他，太陽在正上方。春、秋分直射赤道，差 1 格。冬至直射南回歸線，差 2 格。</p></div>
+    <div class="panel"><h3>不是因為離太陽近</h3><p>地球在一月初離太陽最近，那時北半球是冬天。四季的冷熱主要來自太陽的仰角和白天的長短。</p></div>
+  </section>
+
+  <footer>動畫以北緯 23.5° 的幾何位置計算，時間以太陽在最高點為 12:00，未計大氣折射。課本把夏至、冬至的日出日落方位記為偏 23.5°，那是在赤道上的角度。在北回歸線實際計算約偏 26°，所以動畫數據和對照表略有不同。</footer>
+</div>
+
 <script>
 (()=>{
-  const tabs={moon:document.getElementById('tab-moon'),ecl:document.getElementById('tab-ecl'),mer:document.getElementById('tab-mer')};
+const DEG=Math.PI/180, TAU=2*Math.PI, EPS=23.5*DEG, LAT=23.5*DEG;
+const $=id=>document.getElementById('s-'+id), root=document.getElementById('sun');
+const C={gold:'#ffd955',summer:'#ff8f66',equi:'#8fdc9a',winter:'#83bbff',fg:'#f0eaf6',muted:'#aa9dbd',person:'#ff6b5a',bg:'#0f0b16'};
+const FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif';
+// lam：太陽黃經，春分 0°、夏至 90°、秋分 180°、冬至 270°
+const SEA=[{lam:0,name:'春分',date:'3/20',say:'南 1 格',col:C.equi},{lam:90,name:'夏至',date:'6/21',say:'正上方',col:C.summer},
+           {lam:180,name:'秋分',date:'9/23',say:'南 1 格',col:C.equi},{lam:270,name:'冬至',date:'12/21',say:'南 2 格',col:C.winter}];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let lam=90, hour=9, mode='day', playing=!reduce, speed=1, tween=null, drag=null;
+let az=0, el=34, vtween=null;                                  // 公轉圖的視角：水平旋轉與俯視角度
+
+const mod=a=>(a%360+360)%360, wrap=a=>a-360*Math.round(a/360);
+const decl=l=>Math.asin(Math.sin(EPS)*Math.sin(l*DEG));
+const halfDay=d=>Math.acos(-Math.tan(LAT)*Math.tan(d));        // 日出到正午的時角
+const near=()=>SEA.find(s=>Math.abs(wrap(lam-s.lam))<1.5);
+
+// ---------- 向量
+const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k], mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit=a=>mul(a,1/Math.hypot(...a));
+
+function fit(cv){
+  const w=cv.clientWidth, h=cv.clientHeight, k=Math.min(devicePixelRatio||1,2), W=Math.round(w*k), H=Math.round(h*k);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const c=cv.getContext('2d'); c.setTransform(k,0,0,k,0,0); c.clearRect(0,0,w,h);
+  c.textAlign='left'; c.textBaseline='alphabetic'; c.setLineDash([]); c.globalAlpha=1; c.lineCap='butt'; c.lineJoin='round';
+  return {c,w,h};
+}
+const disc=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};
+function text(c,t,x,y,col,al='center',font='13px',halo=C.bg){
+  c.font=font+' '+FONT; c.textAlign=al; c.lineWidth=4; c.strokeStyle=halo; c.strokeText(t,x,y); c.fillStyle=col; c.fillText(t,x,y);
+}
+function sunIcon(c,x,y,r,a=1){
+  c.save(); c.globalAlpha*=a;
+  const g=c.createRadialGradient(x,y,0,x,y,r*2.2); g.addColorStop(0,'rgba(255,225,120,.9)'); g.addColorStop(1,'rgba(255,170,60,0)');
+  disc(c,x,y,r*2.2,g); disc(c,x,y,r,C.gold); c.restore();
+}
+// 小人：腳在 (x,y)，頭朝單位向量 (ux,uy)
+function person(c,x,y,ux,uy,h,a=1){
+  c.save(); c.globalAlpha*=a; c.strokeStyle=c.fillStyle=C.person; c.lineCap='round'; c.lineWidth=h*.3;
+  c.beginPath(); c.moveTo(x+ux*h*.12,y+uy*h*.12); c.lineTo(x+ux*h*.45,y+uy*h*.45); c.stroke();
+  c.beginPath(); c.arc(x+ux*h*.8,y+uy*h*.8,h*.22,0,TAU); c.fill(); c.restore();
+}
+
+// ---------- 公轉圖：世界座標 x 向右、y 遠離觀看者、z 向上（黃道北方），再依視角旋轉
+const AXIS=[Math.sin(EPS),0,Math.cos(EPS)], orbCv=$('orb');
+let VIEW, ca, sa, ce, se;
+function setView(){
+  ca=Math.cos(az*DEG); sa=Math.sin(az*DEG); ce=Math.cos(el*DEG); se=Math.sin(el*DEG);
+  VIEW=[-ce*sa,-ce*ca,se];                                      // 指向觀看者
+}
+setView();
+const back=p=>p[0]*sa+p[1]*ca;                                  // 旋轉後離觀看者多遠（正值在太陽後方）
+const prj=p=>[p[0]*ca-p[1]*sa,-(p[2]*ce+back(p)*se)];           // 畫布座標，y 向下
+function dims(){                                                // 俯視時軌道變高，縮小到放得下標籤
+  const w=orbCv.clientWidth, h=orbCv.clientHeight, R=w*.078;
+  return {w,h,cx:w/2,cy:h/2,R,A:Math.min(w*.355,(h/2-R*1.38-(w<460?46:58))/Math.max(se,.01))};
+}
+const place=l=>{const a=(l+90)*DEG; return [Math.cos(a),Math.sin(a),0];};   // 由北方看逆時針
+const orbXY=l=>{const D=dims(), q=prj(place(l)); return [D.cx+q[0]*D.A,D.cy+q[1]*D.A];};
+// 小人在地球上的方向：正午面向太陽，之後隨自轉往東
+function manDir(s,h){
+  const m=unit(add(s,AXIS,-dot3(s,AXIS))), e=cross(AXIS,m), H=(h-12)*15*DEG;
+  return add(mul(add(mul(m,Math.cos(H)),e,Math.sin(H)),Math.cos(LAT)),AXIS,Math.sin(LAT));
+}
+function globe(c,l,h,R,main){
+  const [x,y]=orbXY(l), s=mul(place(l),-1), at=p=>{const q=prj(p); return [x+q[0]*R,y+q[1]*R];};
+  c.save(); if(!main){disc(c,x,y,R,C.bg); c.globalAlpha=.55;}
+  // 地軸
+  c.strokeStyle='#fff'; c.lineWidth=main?2:1.4; const n1=at(mul(AXIS,1.38)), n0=at(mul(AXIS,-1.38)), k=dot3(AXIS,VIEW)>0?1:-1;
+  c.beginPath(); c.moveTo(...n0); c.lineTo(...n1); c.stroke();
+  disc(c,x,y,R,'#2c66c4');
+  // 夜半球：外緣的暗半圈加上晨昏線
+  const x0=cross(s,VIEW);
+  if(Math.hypot(...x0)<1e-3){if(dot3(s,VIEW)<0) disc(c,x,y,R,'rgba(8,6,22,.66)');}   // 正對或正背太陽
+  else{
+    const e=unit(x0); let f=cross(s,e); if(dot3(f,VIEW)<0) f=mul(f,-1);
+    let g=cross(VIEW,e); if(dot3(g,s)>0) g=mul(g,-1);
+    c.beginPath();
+    for(let i=0;i<=30;i++){const t=i/30*Math.PI, q=at(add(mul(e,Math.cos(t)),f,Math.sin(t))); i?c.lineTo(...q):c.moveTo(...q);}
+    for(let i=0;i<=30;i++){const t=i/30*Math.PI, q=at(add(mul(e,-Math.cos(t)),g,Math.sin(t))); c.lineTo(...q);}
+    c.closePath(); c.fillStyle='rgba(8,6,22,.66)'; c.fill();
+  }
+  // 緯線（只畫看得到的一面）
+  const u=[Math.cos(EPS),0,-Math.sin(EPS)], v=[0,1,0], t0=Math.atan2(-dot3(v,VIEW),-dot3(u,VIEW));
+  for(const [la,col,ds,lw] of [[0,'#ff6b4a',[6,4],2],[23.5,'#a9c4ff',[2,3],1.5],[-23.5,'#a9c4ff',[2,3],1.5]]){
+    c.strokeStyle=col; c.lineWidth=main?lw:lw*.8; c.setLineDash(ds); c.beginPath(); let pen=false;
+    // 從背面開始，讓看得到的弧連續
+    for(let i=0;i<=72;i++){
+      const t=t0+i/72*TAU, p=add(add(mul(u,Math.cos(t)*Math.cos(la*DEG)),v,Math.sin(t)*Math.cos(la*DEG)),AXIS,Math.sin(la*DEG));
+      if(dot3(p,VIEW)<0){pen=false; continue;} pen?c.lineTo(...at(p)):c.moveTo(...at(p)); pen=true;
+    }
+    c.stroke();
+  }
+  c.setLineDash([]); c.strokeStyle=main?'#fff':'rgba(255,255,255,.7)'; c.lineWidth=main?2:1; c.beginPath(); c.arc(x,y,R,0,TAU); c.stroke();
+  // 朝向觀看者的那一端地軸，畫在地球前面
+  c.strokeStyle='#fff'; c.lineWidth=main?2:1.4; c.beginPath(); c.moveTo(...at(mul(AXIS,k))); c.lineTo(...(k>0?n1:n0)); c.stroke();
+  // 小人
+  const p=manDir(s,h), q=at(p), o=prj(p), L=Math.hypot(...o), hid=dot3(p,VIEW)<-.02;
+  person(c,q[0],q[1],L>.02?o[0]/L:0,L>.02?o[1]/L:-1,R*(.24+.18*L),hid?.3:1);
+  c.restore();
+  return {n1};
+}
+// 選中節氣的說明框：日出、正午、日落的位置
+function bearings(l){
+  const d=decl(l), a=Math.asin(Math.sin(d)/Math.cos(LAT))/DEG, z=(LAT-d)/EPS, alt=(90-(LAT-d)/DEG).toFixed(1).replace('.0','')+'°';
+  const at=e=>Math.abs(a)<.8?`正${e}方`:`${e}偏${a>0?'北':'南'}約 ${Math.abs(a).toFixed(0)}°`;
+  return {rise:at('東'),set:at('西'),alt,noon:z<.04?`正上方（${alt}）`:`南 ${z.toFixed(1).replace('.0','')} 格（${alt}）`};
+}
+let side=-1;                                                    // 說明框目前在地球的哪一邊：下、上、右、左與四個斜角
+function callout(c,s,D,taken,small){
+  const [x,y]=orbXY(s.lam), R=D.R, fs=small?11:13, lh=small?16:20, pad=small?7:10, b=bearings(s.lam);
+  const rows=[['日出',b.rise],['正午',b.noon],['日落',b.set]], font=fs+'px', head='700 '+(fs+2)+'px';
+  c.font=font+' '+FONT; const kw=c.measureText('日出').width+(small?6:10), W=kw+Math.max(...rows.map(q=>c.measureText(q[1]).width))+pad*2, H=lh*4+pad*1.6;
+  const clamp=(v,a,z)=>Math.min(Math.max(v,a),z), M=4;
+  const spots=[[x-W/2,y+R*1.45],[x-W/2,y-R*1.45-H],[x+R*1.5,y-H/2],[x-R*1.5-W,y-H/2],
+    [x+R*1.15,y+R*.6],[x-R*1.15-W,y+R*.6],[x+R*1.15,y-R*.6-H],[x-R*1.15-W,y-R*.6-H]].map(([a,t])=>[clamp(a,M,D.w-W-M),clamp(t,M,D.h-H-M)]);
+  const cost=([a,t])=>taken.reduce((n,[p,q,u,v,k])=>n+k*Math.max(0,Math.min(a+W,p+u)-Math.max(a,p))*Math.max(0,Math.min(t+H,q+v)-Math.max(t,q)),0);
+  const cs=spots.map(cost), best=cs.indexOf(Math.min(...cs));
+  if(side<0||cs[side]>cs[best]+W*H*.12) side=best;               // 差不多時留在原位，轉動時才不會跳來跳去
+  const [a,t]=spots[side];
+  c.fillStyle='rgba(34,27,46,.94)'; c.strokeStyle=s.col; c.lineWidth=1.5; c.beginPath(); c.roundRect(a,t,W,H,7); c.fill(); c.stroke();
+  const no='rgba(0,0,0,0)'; let Y=t+pad*.8+lh*.75;
+  text(c,s.name+' '+s.date,a+pad,Y,s.col,'left',head,no);
+  for(const [k,v] of rows){Y+=lh; text(c,k,a+pad,Y,C.muted,'left',font,no); text(c,v,a+pad+kw,Y,C.fg,'left',font,no);}
+}
+// 右上角的指北箭頭：和地軸同方向，隨視角轉動；左右兩半一亮一暗，像地圖上的指北針
+function northArrow(c,w,small){
+  const n=prj(AXIS), L=Math.hypot(...n), ux=L>.03?n[0]/L:0, uy=L>.03?n[1]/L:-1, h=(small?19:28)*(.45+.55*L), b=small?8:12, x=w-(small?34:50), y=small?40:56;
+  const at=(t,o)=>[x+ux*t-uy*o,y+uy*t+ux*o];
+  for(const [o,col] of [[-b,'#fff'],[b,'#6d5f86']]){
+    c.fillStyle=col; c.strokeStyle='#fff'; c.lineWidth=1.2; c.beginPath(); c.moveTo(...at(h,0)); c.lineTo(...at(-h,o)); c.lineTo(...at(-h*.5,0)); c.closePath(); c.fill(); c.stroke();
+  }
+  const q=at(h+(small?10:14),0); text(c,'北',q[0],q[1]+(small?5:6),C.fg,'center','700 '+(small?14:18)+'px');
+}
+function drawOrbit(){
+  const {c,w}=fit(orbCv), D=dims(), {cx,cy,A,R}=D, small=w<460, cur=near();
+  for(let i=0;i<60;i++){c.fillStyle='rgba(240,234,246,.15)';c.fillRect(i*137.5%w,(i*i*31.7+i*53)%D.h,1.2,1.2);}
+  // 軌道分成遠近兩半，近的一半畫在太陽前面；箭頭是公轉方向
+  const half=far=>{
+    c.strokeStyle='rgba(170,157,189,.55)'; c.lineWidth=1.4; c.setLineDash([4,5]); c.beginPath();
+    for(let i=0;i<=60;i++){const q=orbXY((far?0:180)-az-90+i*3); i?c.lineTo(...q):c.moveTo(...q);}
+    c.stroke(); c.setLineDash([]);
+    for(const l of [45,135,225,315]){
+      if(back(place(l))>=0!==far) continue;
+      const a=orbXY(l-1), b=orbXY(l+1), n=Math.hypot(b[0]-a[0],b[1]-a[1]); if(n<.5) continue;
+      const ux=(b[0]-a[0])/n, uy=(b[1]-a[1])/n, [x,y]=orbXY(l);
+      c.fillStyle='#c9bddb'; c.beginPath(); c.moveTo(x+ux*8,y+uy*8); c.lineTo(x-ux*5-uy*5,y-uy*5+ux*5); c.lineTo(x-ux*5+uy*5,y-uy*5-ux*5); c.fill();
+    }
+  };
+  half(true);
+  // 太陽光：從太陽指向現在的地球
+  const [ex,ey]=orbXY(lam), L=Math.max(Math.hypot(ex-cx,ey-cy),.01), ux=(ex-cx)/L, uy=(ey-cy)/L, r0=w*.05, r1=L-R*(1+.5*Math.abs(ux))-4, hw=Math.min(w*.018,(r1-r0)*.4), hd=Math.min(w*.035,(r1-r0)*.55);
+  const P=(t,o)=>[cx+ux*t-uy*o,cy+uy*t+ux*o];
+  const ray=()=>{if(r1-r0<5) return; c.fillStyle='rgba(255,190,60,.75)'; c.beginPath(); [[r0,-hw*.5],[r1-hd,-hw*.5],[r1-hd,-hw*1.2],[r1,0],[r1-hd,hw*1.2],[r1-hd,hw*.5],[r0,hw*.5]].forEach(([t,o],i)=>i?c.lineTo(...P(t,o)):c.moveTo(...P(t,o))); c.fill();};
+  // 由遠到近畫
+  const items=SEA.filter(s=>s!==cur).map(s=>({y:back(place(s.lam)),f:()=>globe(c,s.lam,12,R,false)}));
+  items.push({y:-1e-6,f:()=>half(false)},{y:0,f:()=>{sunIcon(c,cx,cy,w*.042); text(c,'太陽',cx,cy+5,'#4a2c00','center','700 '+(small?11:14)+'px','rgba(0,0,0,0)');}});
+  let tip; items.push({y:back(place(lam)),f:()=>{ray(); tip=globe(c,lam,hour,R,true).n1;}});
+  items.sort((a,b)=>b.y-a.y).forEach(i=>i.f());
+  text(c,'北',tip[0]+8,tip[1]+2,C.fg,'left','700 12px');
+  // 標籤：在太陽後方的放地球上面，其他放下面
+  const f1='700 '+(small?13:16)+'px', f2=(small?11:13)+'px', lh=small?15:20;
+  const taken=[[cx-w*.055,cy-w*.055,w*.11,w*.11,12],[tip[0]-2,tip[1]-14,28,22,5],[w-(small?66:96),0,small?66:96,small?66:96,8]];   // 說明框要避開的範圍，最後一項是權重
+  for(const s of SEA){
+    const [x,y]=orbXY(s.lam); taken.push([x-R,y-R,R*2,R*2,s===cur?6:2]); if(s===cur) continue;
+    const Y=back(place(s.lam))>.25?y-R*1.38-lh-(small?4:8):y+R*1.38+lh, say=(small?'正午':'中午太陽在')+s.say;
+    c.font=f2+' '+FONT; const m=Math.max(c.measureText(say).width/2,small?34:42)+6, X=Math.min(Math.max(x,m),w-m);
+    taken.push([X-m,Y-lh,m*2,lh*2.2,3]);
+    c.globalAlpha=.85;
+    text(c,s.name+' '+s.date,X,Y,s.col,'center',f1); text(c,say,X,Y+lh,C.fg,'center',f2);
+  }
+  c.globalAlpha=1;
+  northArrow(c,w,small);
+  if(cur) callout(c,cur,D,taken,small); else side=-1;
+}
+
+// ---------- 天空半球：x 向北、y 向西（遠方）、z 向上，斜看 16°
+const DE=16*DEG;
+const skyDir=(d,H)=>[Math.sin(d)*Math.cos(LAT)-Math.cos(d)*Math.cos(H)*Math.sin(LAT),Math.cos(d)*Math.sin(H),Math.sin(d)*Math.sin(LAT)+Math.cos(d)*Math.cos(H)*Math.cos(LAT)];
+function drawDome(){
+  const {c,w,h}=fit($('dome')), small=w<460, R=w*.385, cx=w/2, cy=h-R*Math.sin(DE)-(small?20:28), d=decl(lam), H0=halfDay(d), H=(hour-12)*15*DEG;
+  const at=(p,k=R)=>[cx+p[0]*k,cy-(p[2]*Math.cos(DE)+p[1]*Math.sin(DE))*k], up=Math.abs(H)<=H0;
+  const b=R*Math.sin(DE);
+  // 天空與地面
+  const day=up?Math.min(1,skyDir(d,H)[2]*2.5+.35):.15;
+  const sg=c.createLinearGradient(0,cy-R,0,cy); sg.addColorStop(0,`rgba(52,116,196,${.75*day})`); sg.addColorStop(1,`rgba(160,205,240,${.6*day})`);
+  c.fillStyle=sg; c.beginPath(); c.arc(cx,cy,R,Math.PI,0); c.ellipse(cx,cy,R,b,0,0,Math.PI); c.fill();
+  c.fillStyle=up?'#3f6b3c':'#25402a'; c.beginPath(); c.ellipse(cx,cy,R,b,0,0,TAU); c.fill();
+  c.strokeStyle='rgba(255,255,255,.35)'; c.lineWidth=1; c.beginPath(); c.arc(cx,cy,R,Math.PI,0); c.stroke();
+  c.setLineDash([3,4]); c.beginPath(); c.moveTo(cx-R,cy); c.lineTo(cx+R,cy); c.moveTo(...at([0,-1,0])); c.lineTo(...at([0,1,0])); c.stroke(); c.setLineDash([]);
+  const F=(small?12:14)+'px', FB='700 '+F;
+  // 太陽軌跡；a 為透明度
+  const path=(dd,col,lw)=>{
+    const h0=halfDay(dd), n=60, pt=i=>at(skyDir(dd,-h0+2*h0*i/n));
+    c.strokeStyle=col; c.lineWidth=lw;
+    c.setLineDash([5,4]); c.beginPath(); for(let i=n/2;i<=n;i++){const q=pt(i); i>n/2?c.lineTo(...q):c.moveTo(...q);} c.stroke();
+    c.setLineDash([]); c.beginPath(); for(let i=0;i<=n/2;i++){const q=pt(i); i?c.lineTo(...q):c.moveTo(...q);} c.stroke();
+    for(const i of [n*.2,n*.8]){                                   // 前進方向
+      const p=pt(i-1), q=pt(i+1), k=1/Math.hypot(q[0]-p[0],q[1]-p[1]), ux=(q[0]-p[0])*k, uy=(q[1]-p[1])*k, [x,y]=pt(i);
+      c.fillStyle=col; c.beginPath(); c.moveTo(x+ux*6,y+uy*6); c.lineTo(x-ux*4-uy*4,y-uy*4+ux*4); c.lineTo(x-ux*4+uy*4,y-uy*4-ux*4); c.fill();
+    }
+    for(const t of [-h0,h0]) disc(c,...at(skyDir(dd,t)),3.5,col);
+    disc(c,...at(skyDir(dd,0)),4.5,col);
+  };
+  const cur=near();
+  for(const [s,t,ang] of [[SEA[1],'夏至','90°'],[SEA[0],'春、秋分','66.5°'],[SEA[3],'冬至','43°']]){
+    const on=cur&&cur.col===s.col, dd=decl(s.lam), q=at(skyDir(dd,0));
+    c.globalAlpha=on?1:.6; path(dd,s.col,on?2.5:1.6); c.globalAlpha=on?1:.85;
+    const mid=s.lam===90; text(c,t+' '+ang,mid?q[0]+4:q[0]-18,q[1]-(mid?14:8),s.col,mid?'left':'right',on?FB:F);
+  }
+  c.globalAlpha=1;
+  path(d,C.gold,3);
+  // 北極星
+  const ns=at([Math.cos(LAT),0,Math.sin(LAT)]); text(c,'★',ns[0],ns[1]+5,'#fff3c0','center',F,'rgba(0,0,0,0)'); text(c,'北極星',ns[0]-9,ns[1]+4,C.fg,'right',(small?11:12)+'px','rgba(15,11,22,.6)');
+  // 正午仰角
+  const nd=skyDir(d,0), na=Math.atan2(nd[2],-nd[0]); c.strokeStyle='rgba(255,255,255,.6)'; c.lineWidth=1.2;
+  c.beginPath(); c.moveTo(cx,cy); c.lineTo(...at(nd)); c.stroke();
+  c.beginPath(); for(let i=0;i<=20;i++){const a=na*i/20, q=at([-Math.cos(a),0,Math.sin(a)],R*.24); i?c.lineTo(...q):c.moveTo(...q);} c.stroke();
+  { const a=na*.5, q=at([-Math.cos(a),0,Math.sin(a)],R*.36); text(c,(na/DEG).toFixed(1).replace('.0','')+'°',q[0],q[1]+4,C.fg,'center',F,'rgba(15,11,22,.6)'); }
+  // 影子與小人
+  const hp=R*.17, s=skyDir(d,H);
+  if(up&&s[2]>.02){
+    const flat=Math.hypot(s[0],s[1]), len=Math.min(hp/R*flat/s[2],.92);
+    if(len>.004){const q=at([-s[0]/flat*len,-s[1]/flat*len,0]); c.strokeStyle='rgba(8,6,16,.7)'; c.lineWidth=Math.max(3,R*.025); c.lineCap='round'; c.beginPath(); c.moveTo(cx,cy); c.lineTo(...q); c.stroke(); c.lineCap='butt';}
+  }
+  person(c,cx,cy,0,-1,hp);
+  if(up) sunIcon(c,...at(s),R*.045);
+  for(const [p,t,dx,dy,al] of [[[-1,0,0],'南',-8,5,'right'],[[1,0,0],'北',8,5,'left'],[[0,-1,0],'東',0,small?14:18,'center'],[[0,1,0],'西',0,-5,'center']]){const q=at(p); text(c,t,q[0]+dx,q[1]+dy,C.fg,al,FB);}
+  const m=Math.round(hour*60); text(c,up?(Math.abs(hour-12)<.05?'正午':hour<12?'上午':'下午'):'太陽在地平線下',10,20,C.fg,'left',FB);
+  $('timeVal').textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+}
+
+// ---------- 正午：太陽在頭頂往南幾格
+function drawNoon(){
+  const {c,w,h}=fit($('noon')), small=w<460, gy=h-(small?24:30), cx=w/2, R=gy-(small?26:34), z=LAT-decl(lam), F=(small?12:14)+'px';
+  const at=(a,r)=>[cx-Math.sin(a)*r,gy-Math.cos(a)*r];           // a：由頭頂往南的角度
+  for(const [i,col] of [[0,'rgba(255,143,102,.16)'],[1,'rgba(131,187,255,.16)']]){
+    c.fillStyle=col; c.beginPath(); c.moveTo(cx,gy); c.arc(cx,gy,R,-Math.PI/2-(i+1)*EPS,-Math.PI/2-i*EPS); c.closePath(); c.fill();
+    const q=at((i+.5)*EPS,R*.72); text(c,'1 格',q[0],q[1]+4,C.muted,'center',(small?11:12)+'px','rgba(0,0,0,0)');
+  }
+  c.strokeStyle='rgba(255,255,255,.25)'; c.lineWidth=1; c.beginPath(); c.arc(cx,gy,R,Math.PI,0); c.stroke();
+  const cur=near();
+  [[0,SEA[1],'夏至 正上方'],[1,SEA[0],'春、秋分 南 1 格'],[2,SEA[3],'冬至 南 2 格']].forEach(([i,s,t])=>{
+    const on=cur&&cur.col===s.col, q=at(i*EPS,R), o=at(i*EPS,R+10); c.strokeStyle=s.col; c.globalAlpha=on?1:.7; c.lineWidth=1.4; c.setLineDash([5,4]);
+    c.beginPath(); c.moveTo(cx,gy); c.lineTo(...q); c.stroke(); c.setLineDash([]); disc(c,...q,3.5,s.col);
+    text(c,t,i?o[0]-8:o[0]+16,i?o[1]+4:o[1]+4,s.col,i?'right':'left',(on?'700 ':'')+F);
+  });
+  c.globalAlpha=1;
+  c.fillStyle='#3f6b3c'; c.fillRect(0,gy,w,h-gy);
+  const hp=R*.36, len=hp*Math.tan(z), q=at(z,R);
+  // 陽光平行照下來：經過頭頂的那道光落在影子末端
+  c.strokeStyle=C.gold; c.lineWidth=2; c.beginPath(); c.moveTo(cx-Math.sin(z)*R*.6,gy-hp-Math.cos(z)*R*.6); c.lineTo(cx+len,gy); c.stroke();
+  if(len>1){c.strokeStyle='#0a0710'; c.lineWidth=6; c.beginPath(); c.moveTo(cx,gy+3); c.lineTo(cx+len,gy+3); c.stroke();}
+  person(c,cx,gy,0,-1,hp); sunIcon(c,...q,R*.06);
+  const k=Math.tan(z), msg=k<.02?'幾乎沒有影子':`影長約為身高的 ${k.toFixed(2)} 倍`;
+  text(c,msg,w-10,gy-hp-10,C.fg,'right',F);
+  text(c,'南',10,h-7,C.fg,'left','700 '+F,'#3f6b3c'); text(c,'北',w-10,h-7,C.fg,'right','700 '+F,'#3f6b3c');
+}
+
+// ---------- 數據
+const DAY0=[79,172,266,355,444];                                  // 春分、夏至、秋分、冬至、隔年春分在一年中的第幾天
+function dateOf(l){
+  l=mod(l); const i=Math.floor(l/90), n=DAY0[i]+(DAY0[i+1]-DAY0[i])*(l-i*90)/90, x=new Date(Date.UTC(2025,0,Math.round(n)));
+  return `約 ${x.getUTCMonth()+1} 月 ${x.getUTCDate()} 日`;
+}
+const btns=[...root.querySelectorAll('[data-s]')], rows=[...root.querySelectorAll('tr')];
+let shown='';
+function drawStatus(){
+  const cur=near(), key=(Math.round(lam*10)/10)+'|'+(cur?cur.name:''); if(key===shown) return; shown=key;
+  const d=decl(lam), dd=d/DEG, z=(LAT-d)/EPS, H0=halfDay(d), at=bearings(cur?cur.lam:lam), b=$('banner');
+  const i=Math.floor(mod(lam)/90), grid=z<.04?'正上方':`南邊 ${z.toFixed(1).replace('.0','')} 格`;
+  b.textContent=(cur?cur.name:`${SEA[i].name}到${SEA[(i+1)%4].name}之間`)+'：中午太陽在'+grid;
+  cur?b.style.setProperty('--c',cur.col):b.style.removeProperty('--c');
+  $('date').textContent=dateOf(cur?cur.lam:lam);
+  $('sub').textContent=cur?(cur.lam===90?'北回歸線（北緯 23.5°）':cur.lam===270?'南回歸線（南緯 23.5°）':'赤道'):`${dd>0?'北緯':'南緯'} ${Math.abs(dd).toFixed(1)}°`;
+  $('rise').textContent=at.rise; $('set').textContent=at.set; $('alt').textContent=at.alt;
+  $('len').textContent=`約 ${(2*H0/DEG/15).toFixed(1)} 小時`;
+  btns.forEach(x=>x.setAttribute('aria-pressed',String(!!cur&&+x.dataset.s===cur.lam)));
+  const col=!cur?-1:cur.lam===90?1:cur.lam===270?3:2; rows.forEach(r=>[...r.children].forEach((x,j)=>x.classList.toggle('on',j===col)));
+}
+function render(){
+  if(root.hidden||!orbCv.clientWidth) return;
+  drawOrbit(); drawDome(); drawNoon(); drawStatus(); if(document.activeElement!==$('time')||playing) $('time').value=hour;
+}
+
+// ---------- 控制
+function setPlay(v){playing=v; $('play').textContent=v?'暫停':'播放';}
+function setMode(m){mode=m; if(m==='year') hour=12; $('day').setAttribute('aria-pressed',String(m==='day')); $('year').setAttribute('aria-pressed',String(m==='year'));}
+function goTo(l){
+  if(mode==='year') setPlay(false);                               // 看一年時停在選到的節氣
+  if(reduce){lam=l; render(); return;}
+  const df=wrap(l-lam); tween={a:lam,b:lam+df,t:0,T:.4+Math.abs(df)/180*1.2};
+}
+btns.forEach(b=>b.addEventListener('click',()=>goTo(+b.dataset.s)));
+$('play').addEventListener('click',()=>setPlay(!playing));
+$('day').addEventListener('click',()=>{setMode('day'); hour=5; setPlay(true); render();});
+$('year').addEventListener('click',()=>{tween=null; setMode('year'); setPlay(true); render();});
+$('time').addEventListener('input',e=>{setMode('day'); setPlay(false); hour=+e.target.value; render();});
+const setSpeed=()=>{speed=+$('speed').value; $('speedVal').textContent=speed+' 倍';};
+$('speed').addEventListener('input',setSpeed);
+
+// ---------- 拖動地球，或點其他節氣的地球
+const pos=ev=>{const r=orbCv.getBoundingClientRect(); return [ev.clientX-r.left,ev.clientY-r.top];};
+// 軌道上離指標最近的位置；只找目前位置附近，側看時才不會跳到另一側
+function lamAt([x,y],from){
+  let best=from, bd=1e9;
+  for(let i=-120;i<=120;i++){const l=from+i*.5, p=orbXY(l), k=Math.hypot(p[0]-x,p[1]-y)+Math.abs(i)*.01; if(k<bd){bd=k; best=l;}}
+  return best;
+}
+const over=(q,l)=>{const p=orbXY(l); return Math.hypot(p[0]-q[0],p[1]-q[1])<dims().R*1.25;};
+const hit=q=>over(q,lam)?'earth':SEA.filter(s=>over(q,s.lam)).sort((a,b)=>back(place(a.lam))-back(place(b.lam)))[0]||null;
+orbCv.addEventListener('touchstart',ev=>{if(ev.touches.length===1&&hit(pos(ev.touches[0]))==='earth') ev.preventDefault();},{passive:false});
+orbCv.addEventListener('pointerdown',ev=>{
+  if(ev.button) return; const q=pos(ev), t=hit(q); vtween=null;
+  if(t==='earth'){
+    const p=orbXY(lam); tween=null; if(mode==='year') setPlay(false);
+    drag={id:ev.pointerId,earth:true,dx:p[0]-q[0],dy:p[1]-q[1]};
+  }else drag={id:ev.pointerId,q,az,el,t,moved:false};           // 空白處：旋轉視角；沒移動就當作點選節氣
+  orbCv.setPointerCapture(ev.pointerId); orbCv.style.cursor='grabbing'; render();
+});
+orbCv.addEventListener('pointermove',ev=>{
+  const q=pos(ev); if(!drag){const t=hit(q); orbCv.style.cursor=t&&t!=='earth'?'pointer':'grab'; return;}
+  if(ev.pointerId!==drag.id) return;
+  if(drag.earth){
+    lam=mod(lamAt([q[0]+drag.dx,q[1]+drag.dy],lam)); const s=SEA.find(s=>Math.abs(wrap(lam-s.lam))<3); if(s) lam=s.lam;   // 靠近節氣時對齊
+    render(); return;
+  }
+  const dx=q[0]-drag.q[0], dy=q[1]-drag.q[1]; if(!drag.moved&&Math.hypot(dx,dy)<5) return;
+  drag.moved=true; look(drag.az+dx*.5,drag.el+dy*.4);
+});
+const drop=ev=>{if(!drag) return; const g=drag; drag=null; orbCv.style.cursor=''; if(ev.type==='pointerup'&&!g.earth&&!g.moved&&g.t) goTo(g.t.lam); render();};
+// ---------- 視角
+function look(a,e){
+  az=wrap(a); el=Math.min(Math.max(e,0),90); setView();
+  $('az').value=az; $('el').value=el; $('azVal').textContent=Math.round(az)+'°'; $('elVal').textContent=Math.round(el)+'°'; render();
+}
+for(const k of ['az','el']) $(k).addEventListener('input',()=>{vtween=null; look(+$('az').value,+$('el').value);});
+root.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{
+  const [a,e]=b.dataset.v.split(',').map(Number); if(reduce) look(a,e); else vtween={a:az,e:el,da:wrap(a-az),de:e-el,t:0};
+}));
+look(az,el);
+orbCv.addEventListener('pointerup',drop); orbCv.addEventListener('pointercancel',drop);
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min((now-last)/1000,.1); last=now;
+  if(!root.hidden&&vtween){
+    const v=vtween; v.t+=dt; const u=Math.min(v.t/.8,1), k=u*u*(3-2*u); if(u===1) vtween=null;
+    look(v.a+v.da*k,v.e+v.de*k);
+  }
+  if(!root.hidden&&(playing||tween)){
+    if(tween){tween.t+=dt; const u=Math.min(tween.t/tween.T,1); lam=mod(tween.a+(tween.b-tween.a)*u*u*(3-2*u)); if(u===1) tween=null;}
+    else if(playing&&mode==='year'&&!(drag&&drag.earth)) lam=mod(lam+20*speed*dt);
+    if(playing&&mode==='day'){hour+=1.4*speed*dt; if(hour>19) hour=5;}
+    render();
+  }
+  requestAnimationFrame(frame);
+}
+setSpeed(); setPlay(playing); if(reduce) hour=12;
+new ResizeObserver(render).observe(root);
+if(document.fonts) document.fonts.ready.then(render);
+requestAnimationFrame(frame);
+})();
+</script>
+</section>
+
+<script>
+(()=>{
+  const tabs={moon:document.getElementById('tab-moon'),ecl:document.getElementById('tab-ecl'),mer:document.getElementById('tab-mer'),sun:document.getElementById('tab-sun')};
   function show(name){
     for(const k in tabs){const on=k===name; tabs[k].setAttribute('aria-selected',on); document.getElementById(k).hidden=!on;}
     document.body.dataset.tab=name;
@@ -1428,10 +1977,11 @@ requestAnimationFrame(frame);
   tabs.moon.addEventListener('click',()=>show('moon'));
   tabs.ecl.addEventListener('click',()=>show('ecl'));
   tabs.mer.addEventListener('click',()=>show('mer'));
+  tabs.sun.addEventListener('click',()=>show('sun'));
   document.querySelector('.tabs').addEventListener('keydown',e=>{
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const ks=Object.keys(tabs), n=ks[(ks.indexOf(document.body.dataset.tab)+(e.key==='ArrowRight'?1:ks.length-1))%ks.length]; show(n); tabs[n].focus();}
   });
-  const h=location.hash.slice(1); if(h==='ecl'||h==='mer') show(h);
+  const h=location.hash.slice(1); if(h==='ecl'||h==='mer'||h==='sun') show(h);
 })();
 </script>
 </body>
