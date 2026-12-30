@@ -101,6 +101,11 @@ body[data-tab="sun"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 
 #ecl #sunView{aspect-ratio:16/10}
 #ecl #topView{aspect-ratio:1/1}
 #ecl .side{display:grid;gap:18px;min-width:0}
+#ecl #e-sideView{aspect-ratio:16/10;cursor:grab;touch-action:pan-y}
+#ecl #e-sideView.drag{cursor:grabbing}
+#ecl #e-locView{aspect-ratio:1/1}
+#ecl .sideviews h3{font-size:14px;font-weight:700;margin:0 0 6px}
+#ecl .sideviews{margin-top:12px}
 #ecl .status{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
 #ecl .status dt{color:var(--muted)}
 #ecl .status dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:13px}
@@ -657,13 +662,38 @@ body[data-tab="sun"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 
           <dt>月相</dt><dd id="e-sPhase"></dd>
           <dt>月球黃緯</dt><dd id="e-sBeta"></dd>
           <dt>交點線與日地線夾角</dt><dd id="e-sNode"></dd>
-          <dt>月影偏離地心</dt><dd id="e-sSep"></dd>
+          <dt>影子偏離中心</dt><dd id="e-sSep"></dd>
         </dl>
         <div class="banner" id="e-banner"></div>
       </section>
     </div>
   </div>
 
+
+  <section class="panel">
+    <h2>側視圖：軌道傾斜在一年中的變化 <small id="e-sideNote"></small></h2>
+    <div class="controls">
+      <div class="btns">
+        <button id="e-yearPlay">快速播放一年</button>
+        <button id="e-toSeason">跳到食季（對準太陽）</button>
+        <button id="e-toMax">跳到傾斜最大</button>
+      </div>
+      <label class="inline">俯視角度 <input type="range" id="e-elev" min="3" max="35" step="1" value="12"> <span class="mono" id="e-elevVal">12°</span></label>
+      <button id="e-sideReset">視角還原</button>
+    </div>
+    <div class="grid sideviews">
+      <div><h3>地球繞太陽一圈（左右拖曳可旋轉）</h3><canvas id="e-sideView" aria-label="從側面略為俯視地球公轉，月球軌道面與黃道面的夾角"></canvas></div>
+      <div><h3>跟著地球看（太陽固定在左邊）</h3><canvas id="e-locView" aria-label="跟著地球移動的側視圖，月球軌道相對日地連線的傾斜"></canvas></div>
+    </div>
+    <div class="banner" id="e-sideMsg"></div>
+    <div class="legend">
+      <span><i style="background:rgba(86,116,255,.6)"></i>黃道面</span>
+      <span><i style="background:var(--gold)"></i>月球軌道在黃道面上方</span>
+      <span><i style="background:#a87c50"></i>月球軌道在黃道面下方</span>
+      <span>直線標示：新月、滿月位置離黃道面多高</span>
+    </div>
+    <p style="margin:8px 0 0;color:var(--muted);font-size:14px">兩個面的夾角一直是約 5.1°，傾斜的方向在太空中也幾乎不變。會變的是「太陽在哪一邊」：地球公轉時，沿著日地連線量到的傾斜在 0° 到 5.1° 之間來回，接近 0° 時就是食季。</p>
+  </section>
 
   <section class="panel">
     <h2>朔望與食 <small>點時間軸或表格可跳到該時刻</small></h2>
@@ -677,7 +707,7 @@ body[data-tab="sun"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 
     </div>
     <div class="tablewrap" style="margin-top:12px">
       <table>
-        <thead><tr><th>時間</th><th>朔／望</th><th>月球黃緯</th><th>影子偏離地心</th><th>結果</th></tr></thead>
+        <thead><tr><th>時間</th><th>朔／望</th><th>月球黃緯</th><th>影子偏離中心</th><th>結果</th></tr></thead>
         <tbody id="e-log"></tbody>
       </table>
     </div>
@@ -689,13 +719,13 @@ body[data-tab="sun"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 
     <div class="panel"><h3>交點線會慢慢轉</h3><p>受太陽引力影響，交點線每 18.6 年反向轉一圈，所以食季每年提早約 19 天。關掉「交點線退行」可以比較差異。</p></div>
   </section>
 
-  <footer><span>作者：Joeprince</span><span>以平均軌道要素計算（忽略軌道偏心率），日期誤差約一天內，接近邊界的食類型可能與實際不同。</span></footer>
+  <footer><span>作者：Joeprince</span><span>食的日期與種類以日月實際位置（主要週期項）計算，時間為食甚，依裝置所在時區顯示。1950–2100 年間，食甚時間誤差約 5 分鐘內。</span></footer>
 </div>
 
 <script>
 (()=>{
 const DEG=Math.PI/180, RE=6371, RM=1737, A=384400, INC=5.145*DEG;
-const SOL_PEN=RE+3526, SOL_CEN=RE, LUN_PEN=8330+RM, LUN_UMB=4681+RM, LUN_TOT=4681-RM;
+const RS=696000, AU=149597870.7, REP=RE*1.0011*0.9972; // REP: 地球剖面平均半徑（含扁率）
 const EPOCH=Date.UTC(2000,0,1,12), SYN=29.530589, NM0=5.59766, DAYMS=864e5;
 const TEACH_I=38*DEG, TEACH_R=5.2, TEACH_RM=0.32; // in Earth radii (display only)
 
@@ -708,30 +738,68 @@ let trail=[], lastTrailD=null;
 const $=id=>document.getElementById('e-'+id);
 const norm=a=>((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
 
+// 日月位置：Meeus《Astronomical Algorithms》第 25、47 章的主要週期項
+// 每列：D, M, M', F, 黃經係數(1e-6°), 距離係數(1e-3 km)
+const ML=[[0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],[0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],[2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],[2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],[0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],[0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],[4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],[1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],[2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],[0,1,-2,0,-2689,-7003],[2,0,-1,2,-2602,0],[2,-1,-2,0,2390,10056],[1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884],[0,1,2,0,-2120,5751],[0,2,0,0,-2069,0],[2,-2,-1,0,2048,-4950],[2,0,1,-2,-1773,4130],[2,0,0,2,-1595,0]];
+// D, M, M', F, 黃緯係數(1e-6°)
+const MB=[[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794],[0,0,0,3,-1749],[0,1,-1,1,-1565],[1,0,0,1,-1491],[0,1,1,1,-1475],[0,1,1,-1,-1410],[0,1,0,-1,-1344],[1,0,0,-1,-1335],[0,0,3,1,1107],[4,0,0,-1,1021]];
+const TT=70/86400; // 力學時與世界時的差（約 70 秒）
+function sunPos(t){
+  const T=(t+TT)/36525, M=(357.52911+35999.05029*T)*DEG;
+  const C1=(1.914602-0.004817*T)*Math.sin(M)+0.019993*Math.sin(2*M)+0.000289*Math.sin(3*M);
+  // -0.00569°：光行差
+  return {lon:(280.46646+36000.76983*T+C1-0.00569)*DEG, r:AU*(1.000001018*(1-0.016709*0.016709))/(1+0.016709*Math.cos(M+C1*DEG))};
+}
+function moonPos(t){
+  const T=(t+TT)/36525, Lp=(218.3164477+481267.88123421*T)*DEG, D=(297.8501921+445267.1114034*T)*DEG,
+    M=(357.5291092+35999.0502909*T)*DEG, Mp=(134.9633964+477198.8675055*T)*DEG,
+    F=regress?(93.272095+483202.0175233*T)*DEG:Lp-OmFrozen, E=1-0.002516*T;
+  let l=0,b=0,r=0;
+  for(const k of ML){const a=k[0]*D+k[1]*M+k[2]*Mp+k[3]*F, e=k[1]?Math.pow(E,Math.abs(k[1])):1; l+=k[4]*e*Math.sin(a); r+=k[5]*e*Math.cos(a);}
+  for(const k of MB){b+=k[4]*(k[1]?E:1)*Math.sin(k[0]*D+k[1]*M+k[2]*Mp+k[3]*F);}
+  const A1=(119.75+131.849*T)*DEG, A2=(53.09+479264.290*T)*DEG, A3=(313.45+481266.484*T)*DEG; // 金星、木星與地球扁率的影響
+  l+=3958*Math.sin(A1)+1962*Math.sin(Lp-F)+318*Math.sin(A2);
+  b+=-2235*Math.sin(Lp)+382*Math.sin(A3)+350*Math.sin(A1)*Math.cos(F)+127*Math.sin(Lp-Mp)-115*Math.sin(Lp+Mp);
+  return {lon:Lp+l*1e-6*DEG, lat:b*1e-6*DEG, r:385000.56+r*1e-3};
+}
 function elements(t){
-  const Ls=(280.460+0.9856474*t)*DEG;
-  const lm=(218.316+13.176396*t)*DEG;
-  const Om=regress?(125.045-0.0529538*t)*DEG:OmFrozen;
-  return {Ls,Om,F:lm-Om};
+  return {Ls:sunPos(t).lon, Om:regress?(125.045-0.0529538*t)*DEG:OmFrozen};
 }
 function moonVec(Om,F,i){
   const cO=Math.cos(Om),sO=Math.sin(Om),cF=Math.cos(F),sF=Math.sin(F),ci=Math.cos(i);
   return [cO*cF-sO*sF*ci, sO*cF+cO*sF*ci, sF*Math.sin(i)];
 }
 function view(t,i=INC){
-  const e=elements(t), p=moonVec(e.Om,e.F,i), s=Math.sin(e.Ls), c=Math.cos(e.Ls);
+  const e=elements(t), m=moonPos(t), s=Math.sin(e.Ls), c=Math.cos(e.Ls);
+  // 真實傾角用實際黃緯；放大示意時把月球放在放大後的軌道上
+  const p=i===INC?[Math.cos(m.lat)*Math.cos(m.lon),Math.cos(m.lat)*Math.sin(m.lon),Math.sin(m.lat)]:moonVec(e.Om,argLat(m.lon,e.Om,i),i);
   return {X:-p[0]*s+p[1]*c, Y:p[2], depth:-p[0]*c-p[1]*s, e, p};
 }
-const sepKm=t=>{const v=view(t);return Math.hypot(v.X,v.Y)*A};
+// 影子幾何（km）：sep 為影軸偏離地心（日食）或月心偏離地影中心（月食），其餘為各種食的界限
+function shadow(t){
+  const S=sunPos(t), m=moonPos(t), dl=m.lon-S.lon, cb=Math.cos(m.lat);
+  const mx=m.r*cb*Math.cos(dl), my=m.r*cb*Math.sin(dl), mz=m.r*Math.sin(m.lat); // x 軸指向太陽
+  if(mx<=0){
+    const pm=RE/m.r, ps=RE/S.r, ss=RS/S.r, um=(1.01*pm+ps-ss)*m.r, pe=(1.01*pm+ps+ss)*m.r;
+    return {full:true, sep:Math.hypot(my,mz), pen:pe+RM, umb:um+RM, tot:um-RM};
+  }
+  const kx=S.r-mx, L=Math.hypot(kx,my,mz), z=(mx*kx-my*my-mz*mz)/L; // z：月球到基本面的距離
+  const sep=Math.sqrt(Math.max(0,m.r*m.r-z*z));
+  const t1=Math.tan(Math.asin((RS+RM)/L)), t2=Math.tan(Math.asin((RS-RM)/L));
+  const l1=RM+z*t1, l2=z*t2-RM; // l2<0：本影到得了基本面
+  const zeta=Math.sqrt(Math.max(0,REP*REP-sep*sep)), near=l2-zeta*t2;
+  return {full:false, sep, pen:REP+l1, umb:REP+Math.abs(l2), tot:REP, kind:near>=0?'日環食':(l2>0&&zeta>0?'全環食':'日全食')};
+}
+const sepKm=t=>shadow(t).sep;
 
-function classify(full,s){
-  if(!full){
-    if(s<SOL_CEN) return {cls:'solar',name:'日全食／日環食'};
-    if(s<SOL_PEN) return {cls:'solar',name:'日偏食'};
+function classify(s){
+  if(!s.full){
+    if(s.sep<s.umb) return {cls:'solar',name:s.kind};
+    if(s.sep<s.pen) return {cls:'solar',name:'日偏食'};
   }else{
-    if(s<LUN_TOT) return {cls:'lunar',name:'月全食'};
-    if(s<LUN_UMB) return {cls:'lunar',name:'月偏食'};
-    if(s<LUN_PEN) return {cls:'pen',name:'半影月食'};
+    if(s.sep<s.tot) return {cls:'lunar',name:'月全食'};
+    if(s.sep<s.umb) return {cls:'lunar',name:'月偏食'};
+    if(s.sep<s.pen) return {cls:'pen',name:'半影月食'};
   }
   return null;
 }
@@ -741,11 +809,11 @@ function syzygy(k,full){
   const key=k+(full?'f':'n');
   if(cache.has(key)) return cache.get(key);
   let t=NM0+SYN*k+(full?SYN/2:0);
-  for(let n=0;n<6;n++){const x=view(t).X, der=(view(t+0.01).X-x)/0.01; if(!der)break; const dt=x/der; t-=dt; if(Math.abs(dt)<1e-6)break;}
-  let a=t-0.6,b=t+0.6;
-  for(let n=0;n<40;n++){const m1=a+(b-a)*0.382,m2=a+(b-a)*0.618; if(sepKm(m1)<sepKm(m2))b=m2; else a=m1;}
-  const tm=(a+b)/2, s=sepKm(tm), v=view(t);
-  const ev={t, tMax:tm, full, sep:s, beta:Math.asin(v.Y)/DEG, ecl:classify(full,s)};
+  for(let n=0;n<8;n++){const x=view(t).X, der=(view(t+0.01).X-x)/0.01; if(!der)break; const dt=x/der; t-=dt; if(Math.abs(dt)<1e-6)break;}
+  let a=t-0.2,b=t+0.2;
+  for(let n=0;n<24;n++){const m1=a+(b-a)*0.382,m2=a+(b-a)*0.618; if(sepKm(m1)<sepKm(m2))b=m2; else a=m1;}
+  const tm=(a+b)/2, sh=shadow(tm), s=sh.sep, v=view(t);
+  const ev={t, tMax:tm, full, sep:s, beta:Math.asin(v.Y)/DEG, ecl:classify(sh)};
   cache.set(key,ev); return ev;
 }
 function eventsBetween(t0,t1){
@@ -825,9 +893,9 @@ function drawSun(){
       ctx.beginPath(); ctx.moveTo(cx+a.X*g.orbit,cy-a.Y*g.orbit); ctx.lineTo(cx+b.X*g.orbit,cy-b.Y*g.orbit); ctx.stroke();
     }
   };
-  const vNow=view(d,g.inc), vReal=view(d), realSep=Math.hypot(vReal.X,vReal.Y)*A;
+  const vNow=view(d,g.inc), vReal=view(d), shNow=shadow(d), eclNow=classify(shNow);
   const mx=cx+vNow.X*g.orbit, my=cy-vNow.Y*g.orbit;
-  const inUmbraLunar=vReal.depth>0&&realSep<LUN_UMB;
+  const inUmbraLunar=shNow.full&&shNow.sep<shNow.umb;
   const drawMoon=()=>{
     // perspective cue (teaching mode only): nearer the sun = bigger, far side = smaller
     const k=mode==='teach'?1-0.35*vNow.depth:1;
@@ -846,7 +914,7 @@ function drawSun(){
   ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(cx,cy,Math.max(R,3),0,7); ctx.fill();
 
   // solar eclipse shadow on Earth
-  if(vReal.depth<0&&realSep<SOL_PEN&&R>4){
+  if(!shNow.full&&eclNow&&R>4){
     ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.clip();
     const pr=(mode==='teach'?g.rm*3526/RM:3526*g.km);
     const sg=ctx.createRadialGradient(mx,my,0,mx,my,pr);
@@ -873,6 +941,136 @@ function drawSun(){
   ctx.font='bold 16px '+getComputedStyle(document.body).fontFamily; ctx.fillStyle=C.gold;
   const ly=fm.y>=cy? fm.y+24 : fm.y-12;
   ctx.fillText('前（向太陽）',Math.min(Math.max(fm.x-40,6),w-100),Math.min(Math.max(ly,16),h-6));
+}
+
+// ---------- side view (camera slightly above the ecliptic)
+const SIDE_TEACH=24*DEG;
+let sideAz=0, sideEl=12*DEG; // sideAz: drag offset from the node line
+const sideInc=()=>mode==='teach'?SIDE_TEACH:INC;
+const sunTilt=e=>Math.atan(Math.tan(INC)*Math.sin(e.Ls-e.Om)); // latitude of the new-moon point
+// orthographic camera at azimuth az, elevation sideEl; returns screen x, y(down) and nearness
+function cam(az){
+  const s=Math.sin(az),c=Math.cos(az),se=Math.sin(sideEl),ce=Math.cos(sideEl);
+  return p=>{const u=p[0]*c+p[1]*s; return [-p[0]*s+p[1]*c, u*se-p[2]*ce, u*ce+p[2]*se];};
+}
+const argLat=(L,Om,i)=>Math.atan2(Math.sin(L-Om)/Math.cos(i),Math.cos(L-Om));
+function moonSystem(ctx,pr,o,e,Rm,Re,op){
+  // o: Earth position in world pixels; op: {ghost, season}
+  const inc=sideInc(), P=v=>pr([o[0]+v[0],o[1]+v[1],o[2]+v[2]]), N=96;
+  const path=(n,f)=>{ctx.beginPath();for(let k=0;k<=n;k++){const q=P(f(k/n*2*Math.PI));k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}};
+  path(60,a=>[Math.cos(a)*Rm*1.12,Math.sin(a)*Rm*1.12,0]);
+  ctx.fillStyle=op.ghost?'rgba(86,116,255,.10)':'rgba(86,116,255,.30)'; ctx.fill();
+  ctx.strokeStyle=op.ghost?'rgba(120,145,255,.25)':'rgba(140,162,255,.75)'; ctx.lineWidth=1; ctx.stroke();
+  const at=F=>moonVec(e.Om,F,inc).map(x=>x*Rm);
+  const c0=P([0,0,0]);
+  const ring=near=>{
+    for(let k=0;k<N;k++){
+      const F1=k/N*2*Math.PI,F2=(k+1)/N*2*Math.PI,a=P(at(F1)),b=P(at(F2));
+      if(((a[2]+b[2])/2>c0[2])!==near) continue;
+      const up=Math.sin((F1+F2)/2)>0;
+      ctx.globalAlpha=op.ghost?(op.season?.6:.3):1;
+      ctx.strokeStyle=up?C.gold:'#a87c50'; ctx.lineWidth=op.ghost?1.2:2.4;
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  };
+  const mv=op.ghost?null:at(argLat(moonPos(d).lon,e.Om,inc)), mq=mv&&P(mv);
+  const moon=()=>{ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(mq[0],mq[1],Math.max(Re*.36,3),0,7);ctx.fill();};
+  ring(false);
+  if(mq&&mq[2]<=c0[2]) moon();
+  if(op.ghost){ctx.fillStyle='rgba(86,116,255,.45)';ctx.beginPath();ctx.arc(c0[0],c0[1],Re*.5,0,7);ctx.fill();}
+  else{
+    const g=ctx.createRadialGradient(c0[0]-Re*.3,c0[1]-Re*.3,Re*.1,c0[0],c0[1],Re);
+    g.addColorStop(0,'#8ea3ff'); g.addColorStop(1,'#3f5ce6');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(c0[0],c0[1],Re,0,7); ctx.fill();
+  }
+  ring(true);
+  if(mq&&mq[2]>c0[2]) moon();
+  return {P,at,c0,inc};
+}
+// vertical sticks from the new/full-moon points down (or up) to the ecliptic
+function sticks(ctx,sys,e){
+  const out=[];
+  for(const [L,name] of [[e.Ls,'新月'],[e.Ls+Math.PI,'滿月']]){
+    const v=sys.at(argLat(L,e.Om,sys.inc)), a=sys.P(v), b=sys.P([v[0],v[1],0]);
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(a[0],a[1],2.6,0,7); ctx.fill();
+    out.push({a,b,name,up:v[2]>=0});
+  }
+  return out;
+}
+function drawSide(){
+  const {ctx,w,h}=fit($('sideView')), e=elements(d), font=getComputedStyle(document.body).fontFamily;
+  ctx.clearRect(0,0,w,h);
+  ctx.save(); ctx.translate(w/2,h/2);
+  const Rm=w*.115, RO=w*.36, Re=Math.max(w*.013,5), pr=cam(e.Om+sideAz);
+  // ecliptic plane
+  ctx.beginPath(); for(let k=0;k<=120;k++){const a=k/60*Math.PI,q=pr([Math.cos(a)*RO*1.37,Math.sin(a)*RO*1.37,0]);k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
+  ctx.fillStyle='rgba(86,116,255,.09)'; ctx.fill(); ctx.strokeStyle='rgba(120,145,255,.3)'; ctx.lineWidth=1; ctx.stroke();
+  ctx.beginPath(); for(let k=0;k<=120;k++){const a=k/60*Math.PI,q=pr([Math.cos(a)*RO,Math.sin(a)*RO,0]);k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
+  ctx.strokeStyle='rgba(255,122,77,.6)'; ctx.lineWidth=1.4; ctx.stroke();
+  const E=[-Math.cos(e.Ls)*RO,-Math.sin(e.Ls)*RO,0];
+  const season=Math.abs(Math.sin(e.Ls-e.Om))<Math.sin(18*DEG);
+  const items=[{z:0,f:()=>{
+    const r=w*.05,g=ctx.createRadialGradient(0,0,0,0,0,r); g.addColorStop(0,'#fff2a8');g.addColorStop(.5,C.gold);g.addColorStop(1,'rgba(255,170,60,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+  }}];
+  for(let k=0;k<8;k+=2){
+    const a=e.Om+k*Math.PI/4, o=[Math.cos(a)*RO,Math.sin(a)*RO,0], q=pr(o);
+    if(Math.hypot(o[0]-E[0],o[1]-E[1])>RO*.45) items.push({z:q[2],f:()=>moonSystem(ctx,pr,o,e,Rm,Re,{ghost:true,season:k%4===0})});
+    items.push({z:1e9,f:()=>{
+      ctx.font='12px '+font; ctx.textAlign='center'; ctx.fillStyle=k%4===0?C.gold:C.muted;
+      ctx.fillText(k%4===0?'食季':'傾斜最大',q[0],q[2]>=0?q[1]+Rm*.55+14:q[1]-Rm*.55-6);
+    }});
+  }
+  items.push({z:pr(E)[2],f:()=>{
+    const q=pr(E); ctx.strokeStyle='rgba(255,217,85,.6)'; ctx.setLineDash([5,5]); ctx.lineWidth=1.3;
+    const k=1+Rm*1.3/RO,x=pr([E[0]*k,E[1]*k,0]);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(x[0],x[1]); ctx.stroke(); ctx.setLineDash([]);
+    const sys=moonSystem(ctx,pr,E,e,Rm,Re,{season}); sticks(ctx,sys,e);
+  }});
+  items.sort((a,b)=>a.z-b.z).forEach(i=>i.f());
+  ctx.restore();
+  ctx.textAlign='left'; ctx.font='12px '+font; ctx.fillStyle='rgba(160,178,255,.9)'; ctx.fillText('↑ 黃道北',10,20);
+  ctx.fillText('黃道面',10,38);
+}
+function drawLocal(){
+  const {ctx,w,h}=fit($('locView')), e=elements(d), font=getComputedStyle(document.body).fontFamily;
+  ctx.clearRect(0,0,w,h); ctx.save(); ctx.translate(w/2,h/2);
+  const Rm=w*.36, Re=w*.045, pr=cam(e.Ls+Math.PI/2);
+  const g=ctx.createLinearGradient(-w/2,0,-w*.3,0); g.addColorStop(0,'rgba(255,217,85,.45)'); g.addColorStop(1,'rgba(255,217,85,0)');
+  ctx.fillStyle=g; ctx.fillRect(-w/2,-h/2,w*.2,h);
+  // Earth's shadow (schematic) and sun-Earth line
+  const sh=ctx.createLinearGradient(0,0,w*.5,0); sh.addColorStop(0,'rgba(120,120,150,.55)'); sh.addColorStop(1,'rgba(120,120,150,.15)');
+  ctx.fillStyle=sh; ctx.beginPath(); ctx.moveTo(Re*.3,-Re*.95); ctx.lineTo(w*.5,-Re*.55); ctx.lineTo(w*.5,Re*.55); ctx.lineTo(Re*.3,Re*.95); ctx.arc(0,0,Re,1.27,-1.27,true); ctx.fill();
+  const sys=moonSystem(ctx,pr,[0,0,0],e,Rm,Re,{});
+  ctx.strokeStyle='rgba(255,217,85,.7)'; ctx.setLineDash([5,5]); ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(-w/2,0); ctx.lineTo(w/2,0); ctx.stroke(); ctx.setLineDash([]);
+  const st=sticks(ctx,sys,e);
+  ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(st[0].a[0],st[0].a[1]); ctx.lineTo(st[1].a[0],st[1].a[1]); ctx.stroke();
+  ctx.font='13px '+font; ctx.fillStyle=C.fg; ctx.textAlign='center';
+  st.forEach(p=>ctx.fillText(p.name,p.a[0],p.a[1]+(p.up?-9:19)));
+  ctx.restore();
+  ctx.textAlign='left'; ctx.fillStyle=C.gold; ctx.fillText('← 太陽',8,h/2-Rm*.62);
+  ctx.textAlign='right'; ctx.fillStyle=C.muted; ctx.fillText('地球影子 →',w-8,h/2-Rm*.62);
+  const b=sunTilt(e)/DEG;
+  ctx.textAlign='center'; ctx.font='bold 17px '+font; ctx.fillStyle=Math.abs(Math.sin(e.Ls-e.Om))<Math.sin(18*DEG)?C.gold:C.fg;
+  ctx.fillText(`沿日地連線的傾斜 ${Math.abs(b).toFixed(1)}°`,w/2,28);
+  ctx.textAlign='left';
+}
+function drawSideMsg(){
+  const e=elements(d), b=sunTilt(e), km=Math.round(Math.abs(A*Math.sin(b))/100)*100;
+  const season=Math.abs(Math.sin(e.Ls-e.Om))<Math.sin(18*DEG), m=$('sideMsg');
+  m.className='banner'+(season?' season':'');
+  m.textContent=`${fmtDate(d,false)}　若此時新月，月球${km<300?'幾乎就在黃道面上':`在黃道面${b>=0?'上方':'下方'}約 ${km.toLocaleString()} km`}`+(season?'：接近對準，食季中':'：影子碰不到地球，沒有日食');
+  $('sideNote').textContent=mode==='teach'?'夾角放大成 24° 方便觀察，實際約 5.1°；大小與距離為示意':'夾角為實際的 5.1°；大小與距離為示意';
+}
+function drawSideAll(){drawSide();drawLocal();drawSideMsg();}
+// next time the Sun reaches the node line (off=0) or is 90° from it (off=90°)
+function nextNode(off){
+  const f=t=>{const e=elements(t);return Math.sin(e.Ls-e.Om-off);};
+  let a=d+1; while(f(a)*f(a+1)>0) a++;
+  let b=a+1; for(let n=0;n<40;n++){const m=(a+b)/2; f(a)*f(m)<=0?b=m:a=m;}
+  return (a+b)/2;
 }
 
 // ---------- top view
@@ -940,17 +1138,19 @@ function drawStatus(){
   const v=view(d), e=v.e;
   const lm=Math.atan2(v.p[1],v.p[0]); const el=norm(lm-e.Ls);
   $('sDate').textContent=fmtDate(d);
-  $('sPhase').textContent=phaseName(el)+`（離日角 ${Math.round(el/DEG)}°）`;
+  $('sPhase').textContent=phaseName(el)+`（離日角 ${Math.round(el/DEG)%360}°）`;
   const beta=Math.asin(v.Y)/DEG;
   $('sBeta').textContent=`${beta>=0?'+':''}${beta.toFixed(2)}°  ${beta>=0?'黃道上方':'黃道下方'}`;
   let ang=norm(e.Ls-e.Om)/DEG; ang=ang%180; if(ang>90) ang=180-ang;
   $('sNode').textContent=`${ang.toFixed(1)}°`;
-  const sep=Math.hypot(v.X,v.Y)*A;
-  $('sSep').textContent=`${Math.round(sep).toLocaleString()} km（地球半徑 ${RE.toLocaleString()} km）`;
+  const sh=shadow(d), sep=sh.sep, now=classify(sh);
+  $('sSep').textContent=`${Math.round(sep).toLocaleString()} km`+(sh.full?'（月心到地影中心）':`（地球半徑 ${RE.toLocaleString()} km）`);
   const b=$('banner');
   let cls='', txt='';
-  if(v.depth<0&&sep<SOL_PEN){cls='solar'; txt=sep<SOL_CEN?'日食進行中：月影中心掃過地球（全食或環食帶）':'日食進行中：月球半影落在地球上（偏食）';}
-  else if(v.depth>0&&sep<LUN_PEN){cls='lunar'; txt=sep<LUN_TOT?'月全食進行中：月球完全在地球本影裡':sep<LUN_UMB?'月食進行中：月球部分進入地球本影':'半影月食進行中：月球只稍微變暗';}
+  if(now){
+    cls=now.cls==='solar'?'solar':'lunar';
+    txt={'日全食':'日食進行中：月球本影掃過地球，影子經過的地方看到日全食','日環食':'日食進行中：月球較遠、看起來較小，影子經過的地方看到日環食','全環食':'日食進行中：路徑兩端是日環食，中段是日全食','日偏食':'日食進行中：月球半影落在地球上（偏食）','月全食':'月全食進行中：月球完全在地球本影裡','月偏食':'月食進行中：月球部分進入地球本影','半影月食':'半影月食進行中：月球只稍微變暗'}[now.name];
+  }
   else if(ang<18){cls='season'; txt='食季中：交點線接近對準太陽，這期間的新月或滿月可能有食';}
   else txt='非食季：三者一線時月球會從地球上方或下方錯過';
   b.className='banner '+cls; b.textContent=txt;
@@ -1011,7 +1211,7 @@ function drawLog(){
     const tt=e.ecl?e.tMax:e.t;
     if(tt<d-0.5) tr.className='past'; else if(!nowMarked){tr.className='now';nowMarked=true;}
     const res=e.ecl?`<span class="tag ${e.ecl.cls}">${e.ecl.name}</span>`:'<span class="tag">沒有食，月球從'+(e.beta>0?'上方':'下方')+'經過</span>';
-    tr.innerHTML=`<td class="num">${fmtDate(e.t)}</td><td>${e.full?'望（滿月）':'朔（新月）'}</td><td class="num">${e.beta>=0?'+':''}${e.beta.toFixed(2)}°</td><td class="num">${Math.round(e.sep).toLocaleString()} km</td><td>${res}</td>`;
+    tr.innerHTML=`<td class="num">${fmtDate(tt)}</td><td>${e.full?'望（滿月）':'朔（新月）'}</td><td class="num">${e.beta>=0?'+':''}${e.beta.toFixed(2)}°</td><td class="num">${Math.round(e.sep).toLocaleString()} km</td><td>${res}</td>`;
     tr.addEventListener('click',()=>jump(tt));
     tb.appendChild(tr);
   }
@@ -1036,7 +1236,8 @@ function rebuildTrail(){
 function speedDays(){const s=+$('speed').value; return 0.05*Math.pow(10,s/100*3.4);} // ~0.05 → 125 days/s
 function updSpeed(){const v=speedDays(); $('speedVal').textContent=v<1?`${(v*24).toFixed(1)} 小時/秒`:`${v.toFixed(v<10?1:0)} 天/秒`;}
 $('speed').addEventListener('input',updSpeed);
-function setPlay(p){playing=p; $('play').textContent=p?'暫停':'播放';}
+let stopAt=null;
+function setPlay(p){playing=p; stopAt=null; $('play').textContent=p?'暫停':'播放';}
 $('play').addEventListener('click',()=>setPlay(!playing));
 function jump(t){d=t; setPlay(false); rebuildTrail(); render();}
 $('today').addEventListener('click',()=>jump((Date.now()-EPOCH)/DAYMS));
@@ -1059,12 +1260,23 @@ $('regress').addEventListener('change',e=>{
 $('showAxis').addEventListener('change',e=>{showAxis=e.target.checked; render();});
 $('showTrail').addEventListener('change',e=>{showTrail=e.target.checked; render();});
 
+$('toSeason').addEventListener('click',()=>jump(nextNode(0)));
+$('toMax').addEventListener('click',()=>jump(nextNode(Math.PI/2)));
+$('yearPlay').addEventListener('click',()=>{$('speed').value=77; updSpeed(); setPlay(true); stopAt=d+365.25;});
+$('elev').addEventListener('input',e=>{sideEl=+e.target.value*DEG; $('elevVal').textContent=e.target.value+'°'; render();});
+$('sideReset').addEventListener('click',()=>{sideAz=0; sideEl=12*DEG; $('elev').value=12; $('elevVal').textContent='12°'; render();});
+{const cv=$('sideView'); let px=null;
+ cv.addEventListener('pointerdown',e=>{px=e.clientX; cv.setPointerCapture(e.pointerId); cv.classList.add('drag');});
+ cv.addEventListener('pointermove',e=>{if(px===null)return; sideAz-=(e.clientX-px)*.008; px=e.clientX; render();});
+ const up=()=>{px=null; cv.classList.remove('drag');};
+ cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);}
+
 let tlTick=0;
-function render(){if(document.getElementById('ecl').hidden)return; drawSun(); drawTop(); drawStatus(); drawTimeline(); drawLog();}
+function render(){if(document.getElementById('ecl').hidden)return; drawSun(); drawTop(); drawSideAll(); drawStatus(); drawTimeline(); drawLog();}
 let last=performance.now();
 function frame(now){
   const dt=Math.min((now-last)/1000,0.1); last=now;
-  if(playing){d+=speedDays()*dt; pushTrail(); render();}
+  if(playing){d+=speedDays()*dt; if(stopAt!==null&&d>=stopAt){d=stopAt; setPlay(false);} pushTrail(); render();}
   requestAnimationFrame(frame);
 }
 updSpeed(); $('zoomVal').textContent=zoom+'×'; setPlay(playing);
