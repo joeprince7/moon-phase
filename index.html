@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="Joeprince">
 <style>*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>月相、日月食、水星逆行與四季太陽</title>
+<title>月相、日月食、水星逆行、四季太陽與潮汐</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=LXGW+WenKai+TC:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -16,6 +16,7 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 body[data-tab="ecl"]{background:#1d0d09}
 body[data-tab="mer"]{background:#0c1917}
 body[data-tab="sun"]{background:#17121f}
+body[data-tab="tide"]{background:#0a1822}
 .tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:4px;padding-inline:16px;padding-block:10px 0;background:inherit;border-bottom:1px solid rgba(255,255,255,.12)}
 .tabs button{font:inherit;font-size:15px;font-weight:700;color:rgba(232,236,247,.65);background:transparent;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;padding:8px 18px;cursor:pointer}
 .tabs button:hover{color:#fff}
@@ -24,6 +25,7 @@ body[data-tab="moon"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px
 body[data-tab="ecl"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 #ffd955}
 body[data-tab="mer"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 #6fd6b0}
 body[data-tab="sun"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 #ff8f66}
+body[data-tab="tide"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 #3fb6ee}
 .tabs button:focus-visible{outline:2px solid #ffd955;outline-offset:2px}
 #moon{padding-inline:16px;padding-block:12px}
 /* ===== 月相 ===== */
@@ -277,6 +279,73 @@ body[data-tab="sun"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 
   .tabs button{padding:8px 7px;white-space:nowrap}
 }
 
+/* ===== 潮汐 ===== */
+
+/* 版面：左邊俯視圖（可拖月球）與數據，右邊是同一時刻的港口與一天水位；下方是一個月的變化與大小潮對照。 */
+#tide{
+  --bg:#0a1822; --panel:#11252f; --line:#27434f; --fg:#e6f1f6; --muted:#93afbc;
+  --gold:#ffd955; --sea:#3fb6ee; --spring:#ff9a76; --neap:#8fdc9a;
+  --f-display:"LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;color-scheme:dark;scroll-margin-top:60px;
+}
+#tide .wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:16px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#tide .head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+#tide h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,3.4vw,34px);line-height:1.25;margin:0}
+#tide .by{color:var(--muted)}
+#tide header p{margin:2px 0 0;color:var(--muted);max-width:64ch}
+#tide .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+#tide .side{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+#tide .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+#tide h2{font-family:var(--f-display);font-size:19px;margin:0 0 8px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:0 8px;flex-wrap:wrap}
+#tide h2 small{font-family:var(--f-body);font-size:12px;color:var(--muted);font-weight:400}
+#tide canvas{display:block;width:100%;border-radius:6px;background:#06111a}
+#tide #t-sys{aspect-ratio:6/5;touch-action:pan-y;cursor:grab}
+#tide #t-port{aspect-ratio:5/3}
+#tide #t-day{aspect-ratio:9/4;cursor:pointer}
+#tide #t-month{height:210px;cursor:pointer}
+#tide .controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#tide .controls+.controls{margin-top:10px}
+#tide button{font:inherit;font-size:14px;color:var(--fg);background:#1b3a48;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+#tide button:hover{border-color:var(--gold)}
+#tide button:focus-visible,#tide input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#tide button.primary{background:var(--gold);color:#221a00;border-color:var(--gold);font-weight:700;min-width:72px}
+#tide .btns{display:flex;flex-wrap:wrap;gap:8px}
+#tide .btns button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#0a1822;font-weight:700}
+#tide .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#tide .seg button{border:0;border-radius:0;background:transparent}
+#tide .seg button[aria-pressed="true"]{background:#2b6f8f;color:#fff;font-weight:700}
+#tide .seg button:focus-visible{outline-offset:-3px}
+#tide label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+#tide input[type=range]{width:120px;accent-color:var(--gold)}
+#tide input[type=checkbox]{accent-color:var(--gold)}
+#tide label.wide{display:flex;margin-top:10px}
+#tide label.wide input{flex:1;min-width:0}
+#tide .mono{font-family:var(--f-mono);font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums}
+#tide .banner{margin-bottom:10px;padding:8px 10px;border-radius:6px;font-weight:700;font-size:14px;border:1px solid var(--c,var(--line));color:var(--c,var(--fg))}
+#tide dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0}
+#tide dt{color:var(--muted)}
+#tide dd{margin:0;font-variant-numeric:tabular-nums}
+#tide .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);margin-top:8px}
+#tide .legend i{display:inline-block;width:18px;height:0;border-top:2px dashed;margin-right:5px;vertical-align:4px}
+#tide .tablewrap{overflow-x:auto}
+#tide table{width:100%;border-collapse:collapse;font-size:14px;min-width:440px}
+#tide th,#tide td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:center}
+#tide tbody th{text-align:left;color:var(--muted);font-weight:500;white-space:nowrap}
+#tide thead th{font-weight:700;color:var(--c)}
+#tide td.on,#tide thead th.on{background:#1b3a48}
+#tide .explain{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+#tide h3{font-family:var(--f-display);font-size:18px;margin:0 0 4px}
+#tide .explain p{margin:0;color:var(--muted)}
+#tide footer{color:var(--muted);font-size:12px}
+@media (max-width:880px){
+  #tide .grid{grid-template-columns:minmax(0,1fr)}
+  #tide .side{display:contents}
+  #tide .o3{order:3}
+}
+@media (max-width:520px){#tide #t-port{aspect-ratio:4/3} #tide #t-day{aspect-ratio:2/1} #tide table{min-width:0} #tide th,#tide td{padding:7px 5px} #tide tbody th{white-space:normal}}
+@media (max-width:480px){.tabs{overflow-x:auto;gap:2px} .tabs button{font-size:14px;padding:8px 6px;flex:none}}
 </style>
 </head>
 <body data-tab="moon">
@@ -285,6 +354,7 @@ body[data-tab="sun"] .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 
   <button role="tab" id="tab-ecl" aria-controls="ecl" aria-selected="false">日食與月食</button>
   <button role="tab" id="tab-mer" aria-controls="mer" aria-selected="false">水星逆行</button>
   <button role="tab" id="tab-sun" aria-controls="sun" aria-selected="false">四季太陽</button>
+  <button role="tab" id="tab-tide" aria-controls="tide" aria-selected="false">潮汐</button>
 </nav>
 
 <section id="moon" role="tabpanel" aria-labelledby="tab-moon">
@@ -2177,9 +2247,377 @@ requestAnimationFrame(frame);
 </script>
 </section>
 
+<section id="tide" role="tabpanel" aria-labelledby="tab-tide" hidden>
+<div class="wrap">
+  <header>
+    <div class="head"><h1>潮汐</h1><span class="by">作者：Joeprince</span></div>
+    <p>小人站在碼頭上，跟著地球自轉。海水鼓起的形狀一天內大致不變，所以他轉一圈會遇到兩次滿潮、兩次乾潮。拖著月球走，看看什麼時候是大潮、什麼時候是小潮。</p>
+  </header>
+
+  <div class="grid">
+    <div class="side">
+      <section class="panel">
+        <h2>從北極上空往下看 <small>地球自轉、月球公轉都是逆時針</small></h2>
+        <canvas id="t-sys" aria-label="太陽、地球與月球的俯視圖，地球外圍的海水朝月球方向鼓起，可拖動月球"></canvas>
+        <div class="legend">
+          <span>拖動月球可以改變位置</span>
+          <span><i style="border-top:5px solid #a48c5a;vertical-align:2px"></i>架子上的深色段：小潮時海水升降的範圍</span>
+          <span>海水鼓起的程度放大很多，大小與距離未按比例</span>
+          <span id="t-splitLg" hidden><i style="border-color:#fff"></i>只有月球時　<i style="border-color:var(--gold)"></i>只有太陽時</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="controls">
+          <button class="primary" id="t-play">暫停</button>
+          <span class="seg" role="group" aria-label="動畫內容">
+            <button data-m="day">看一天</button>
+            <button data-m="month">看一個月</button>
+          </span>
+          <label>速度 <input type="range" id="t-speed" min="0.5" max="3" step="0.5" value="1"> <span class="mono" id="t-speedVal"></span></label>
+        </div>
+        <div class="controls">
+          <span class="seg" role="group" aria-label="月球移動方式">
+            <button data-a="1">月球自己走</button>
+            <button data-a="0">月球停住</button>
+          </span>
+          <span class="btns" role="group" aria-label="月球位置">
+            <button data-e="0" style="--c:var(--spring)">新月</button>
+            <button data-e="90" style="--c:var(--neap)">上弦月</button>
+            <button data-e="180" style="--c:var(--spring)">滿月</button>
+            <button data-e="270" style="--c:var(--neap)">下弦月</button>
+          </span>
+        </div>
+        <label class="wide">月球位置 <input type="range" id="t-moon" min="0" max="359" step="1" value="0"> <span class="mono" id="t-moonVal"></span></label>
+        <div class="controls" style="margin-top:10px"><label><input type="checkbox" id="t-split"> 分開看月球和太陽各自造成的海水形狀</label></div>
+      </section>
+    </div>
+
+    <div class="side">
+      <section class="panel">
+        <h2>小人所在的港口 <small>和俯視圖同一時刻</small></h2>
+        <canvas id="t-port" aria-label="港口剖面圖，海水面、船和沙灘隨潮汐升降"></canvas>
+      </section>
+
+      <section class="panel">
+        <h2>港口一天的水位 <small>點一下圖可跳到那個時間</small></h2>
+        <canvas id="t-day" aria-label="港口一天二十四小時的水位曲線"></canvas>
+        <label class="wide">時間 <input type="range" id="t-time" min="0" max="23.95" step="0.05" value="0"> <span class="mono" id="t-timeVal"></span></label>
+      </section>
+
+      <section class="panel o3">
+        <div class="banner" id="t-banner"></div>
+        <dl>
+          <dt>月相</dt><dd id="t-phase"></dd>
+          <dt>小人的時間</dt><dd id="t-clock"></dd>
+          <dt>現在的海水</dt><dd id="t-state"></dd>
+          <dt>這一天滿潮</dt><dd id="t-hi"></dd>
+          <dt>這一天乾潮</dt><dd id="t-lo"></dd>
+          <dt>潮差</dt><dd id="t-range"></dd>
+        </dl>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>港口一個月的水位 <small>點一下圖，月球會走到那個位置</small></h2>
+    <canvas id="t-month" aria-label="一個月內的水位變化，新月和滿月時起伏最大，上弦月和下弦月時最小"></canvas>
+  </section>
+
+  <section class="panel">
+    <h2>大潮和小潮對照表 <small>一個月各出現兩次</small></h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th scope="col" style="color:var(--muted);text-align:left">比較</th><th scope="col" style="--c:var(--spring)">大潮</th><th scope="col" style="--c:var(--neap)">小潮</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">月相</th><td>新月、滿月</td><td>上弦月、下弦月</td></tr>
+        <tr><th scope="row">農曆</th><td>初一、十五前後</td><td>初七、初八與廿二、廿三前後</td></tr>
+        <tr><th scope="row">日、地、月排列</th><td>排成一直線</td><td>排成直角</td></tr>
+        <tr><th scope="row">月球和太陽的作用</th><td>同方向，互相加強</td><td>方向垂直，互相抵消一部分</td></tr>
+        <tr><th scope="row">滿潮海水面</th><td>特別高</td><td>沒那麼高</td></tr>
+        <tr><th scope="row">乾潮海水面</th><td>特別低</td><td>沒那麼低</td></tr>
+        <tr><th scope="row">潮差</th><td>最大</td><td>最小</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="explain">
+    <div class="panel"><h3>為什麼一天有兩次滿潮？</h3><p>靠近月球那一側的海水，被月球拉得比地球中心多，所以鼓起來。背對月球那一側被拉得比地球中心少，也會鼓起來。地球自轉一圈，小人就會經過兩個鼓起的地方。</p></div>
+    <div class="panel"><h3>月球小，為什麼影響比較大？</h3><p>太陽質量大得多，但離地球很遠。月球質量雖小，距離卻近得多，所以月球對潮汐的影響較大。太陽的作用大約只有月球的一半（46%）。</p></div>
+    <div class="panel"><h3>滿潮每天晚約 50 分鐘</h3><p>地球自轉一圈時，月球也往前走了一小段，小人要多轉約 50 分鐘才追得上。所以兩次滿潮相隔約 12 小時 25 分，偶爾有一天只遇到一次滿潮。選「月球停住」時，間隔就剛好是 12 小時。</p></div>
+  </section>
+
+  <footer>滿潮也叫高潮，乾潮也叫低潮。這裡假設海水立刻跟著月球和太陽的方向鼓起，小人在赤道、月球在赤道上空，港口的公尺數是示意值。真實港口受海岸地形和海水深度影響，滿潮時刻會延後，潮差也各地不同，大潮通常出現在新月、滿月過後一兩天。</footer>
+</div>
+
 <script>
 (()=>{
-  const tabs={moon:document.getElementById('tab-moon'),ecl:document.getElementById('tab-ecl'),mer:document.getElementById('tab-mer'),sun:document.getElementById('tab-sun')};
+const DEG=Math.PI/180, TAU=2*Math.PI;
+const $=id=>document.getElementById('t-'+id), root=document.getElementById('tide');
+const C={gold:'#ffd955',sea:'#3fb6ee',spring:'#ff9a76',neap:'#8fdc9a',fg:'#e6f1f6',muted:'#93afbc',person:'#ff6b5a',bg:'#06111a',line:'#27434f'};
+const FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif', NOH='rgba(0,0,0,0)';
+const SYN=29.530589, W=360/SYN/24;                              // 月球相對太陽每小時走的角度
+const M=1.5, S=.69, MAX=M+S, NEAP=M-S;                                // 月球、太陽造成的水位振幅（公尺，示意）；比例 1:0.46
+const PH=[{e:0,name:'新月'},{e:90,name:'上弦月'},{e:180,name:'滿月'},{e:270,name:'下弦月'}];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// hour：小人的時間；e：月球在太陽東邊幾度（新月 0°、上弦 90°、滿月 180°、下弦 270°）
+let hour=6, e=6, mode='day', auto=true, playing=!reduce, speed=1, tween=null, drag=false, hovD=null, hovM=null;
+
+const mod=a=>(a%360+360)%360, wrap=a=>a-360*Math.round(a/360), cos2=a=>Math.cos(2*a*DEG);
+const manA=h=>(h-12)*15;                                        // 小人的方向，正午面向太陽（右）
+const tideAt=(a,m)=>M*cos2(a-m)+S*cos2(a);                      // 方向 a 的水位
+const amp=m=>Math.hypot(M*Math.cos(2*m*DEG)+S,M*Math.sin(2*m*DEG));
+const peak=m=>.5*Math.atan2(M*Math.sin(2*m*DEG),M*Math.cos(2*m*DEG)+S)/DEG;   // 海水鼓起的方向
+const moonAt=h=>e+(auto?W*(h-hour):0), level=h=>tideAt(manA(h),moonAt(h));    // 這一天第 h 小時的月球位置與水位
+const near=()=>PH.find(p=>Math.abs(wrap(e-p.e))<4);
+const kind=m=>{const c=cos2(m); return c>.7?'spring':c<-.7?'neap':'';};
+const phaseName=m=>{m=mod(m); const p=PH.find(p=>Math.abs(wrap(m-p.e))<8); return p?p.name:m<90?'眉月':m<180?'盈凸月':m<270?'虧凸月':'殘月';};
+const hhmm=h=>{const m=Math.round(h*60)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+const sgn=v=>(v>=.05?'+':v<=-.05?'−':'')+Math.abs(v).toFixed(1);
+
+let exKey='', ex={hi:[],lo:[]};
+function extremes(){                                            // 這一天的滿潮、乾潮時刻
+  const e0=moonAt(0), k=auto+'|'+e0.toFixed(2); if(k===exKey) return ex; exKey=k; ex={hi:[],lo:[]};
+  const f=i=>level(i/60); let a=f(-1), b=f(0);
+  for(let i=0;i<1440;i++){const c=f(i+1); if(b>a&&b>=c) ex.hi.push(i/60); if(b<a&&b<=c) ex.lo.push(i/60); a=b; b=c;}
+  return ex;
+}
+
+// ---------- 畫圖小工具
+function fit(cv){
+  const w=cv.clientWidth, h=cv.clientHeight, k=Math.min(devicePixelRatio||1,2), X=Math.round(w*k), Y=Math.round(h*k);
+  if(cv.width!==X||cv.height!==Y){cv.width=X;cv.height=Y;}
+  const c=cv.getContext('2d'); c.setTransform(k,0,0,k,0,0); c.clearRect(0,0,w,h);
+  c.setLineDash([]); c.globalAlpha=1; c.lineCap='butt'; c.lineJoin='round'; return {c,w,h};
+}
+const disc=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};
+const seg=(c,x1,y1,x2,y2)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();};
+function text(c,t,x,y,col,al='center',font='13px',halo=C.bg){
+  c.font=font+' '+FONT; c.textAlign=al; c.lineWidth=4; c.strokeStyle=halo; c.strokeText(t,x,y); c.fillStyle=col; c.fillText(t,x,y);
+}
+function head(c,x,y,ux,uy,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x+ux*s,y+uy*s);c.lineTo(x-ux*s*.7-uy*s*.75,y-uy*s*.7+ux*s*.75);c.lineTo(x-ux*s*.7+uy*s*.75,y-uy*s*.7-ux*s*.75);c.fill();}
+function person(c,x,y,ux,uy,h){
+  c.strokeStyle=C.person; c.lineCap='round'; c.lineWidth=h*.3;
+  seg(c,x+ux*h*.12,y+uy*h*.12,x+ux*h*.45,y+uy*h*.45); c.lineCap='butt'; disc(c,x+ux*h*.8,y+uy*h*.8,h*.22,C.person);
+}
+// 地面上看到的月相
+function phaseIcon(c,x,y,r,m){
+  m=mod(m); disc(c,x,y,r,'#2b3740'); const k=Math.cos(m*DEG), wax=m<180;
+  c.fillStyle='#fff3c4'; c.beginPath(); c.arc(x,y,r,-Math.PI/2,Math.PI/2,!wax);
+  c.ellipse(x,y,Math.abs(k)*r,r,0,Math.PI/2,-Math.PI/2,wax?k>0:k<=0); c.fill();
+  c.strokeStyle='rgba(255,243,196,.6)'; c.lineWidth=1; c.beginPath(); c.arc(x,y,r,0,TAU); c.stroke();
+}
+
+// ---------- 俯視圖
+const sys=$('sys');
+const dims=()=>{const w=sys.clientWidth, h=sys.clientHeight; return {w,h,cx:w*.42,cy:h/2,R:w*.115,O:w*.34,r:w*.034};};
+const blob=(a0,r0,s,k)=>Array.from({length:14},(_,i)=>{const t=i/14*TAU, q=s*(.75+.35*Math.sin(k*3.1+i*1.7)+.15*Math.cos(k+i*2.9)); return [r0*Math.cos(a0*DEG)+q*Math.cos(t),r0*Math.sin(a0*DEG)+q*Math.sin(t)];});
+const LAND=[blob(0,.86,.2,1),blob(75,.55,.3,2),blob(150,.62,.24,3),blob(215,.5,.28,4),blob(290,.68,.25,5)];
+function drawSys(){
+  const {c,w,h}=fit(sys), {cx,cy,R,O,r}=dims(), small=w<460, P=(a,q)=>[cx+q*Math.cos(a*DEG),cy-q*Math.sin(a*DEG)];
+  const F=(small?12:15)+'px', FB='700 '+F;
+  for(let i=0;i<60;i++){c.fillStyle='rgba(230,241,246,.16)';c.fillRect(i*137.5%w,(i*i*31.7+i*53)%h,1.2,1.2);}
+  // 太陽與陽光
+  const sx=w*1.07, sr=w*.17, g=c.createRadialGradient(sx,cy,0,sx,cy,sr*1.9);
+  g.addColorStop(0,'rgba(255,200,80,.9)'); g.addColorStop(1,'rgba(255,170,60,0)'); disc(c,sx,cy,sr*1.9,g); disc(c,sx,cy,sr,C.gold);
+  text(c,'太陽',w*.95,cy+5,'#4a2c00','center',FB,NOH);
+  c.strokeStyle='rgba(255,217,85,.6)'; c.lineWidth=2;
+  for(const d of [-.3,-.2,.2,.3]){const y=cy+d*w; seg(c,w*.93,y,w*.83,y); head(c,w*.83,y,-1,0,6,'rgba(255,217,85,.8)');}
+  // 月球軌道
+  c.strokeStyle='rgba(147,175,188,.55)'; c.lineWidth=1.3; c.setLineDash([4,5]); c.beginPath(); c.arc(cx,cy,O,0,TAU); c.stroke();
+  const [mx,my]=P(e,O); seg(c,cx,cy,mx,my); c.setLineDash([]);
+  for(const a of [45,135,225,315]){const q=P(a,O); head(c,...q,-Math.sin(a*DEG),-Math.cos(a*DEG),7,C.muted);}
+  // 海水
+  const shape=(f)=>{c.beginPath(); for(let i=0;i<=120;i++){const a=i*3, q=P(a,R*(1.33+f(a)*.14)); i?c.lineTo(...q):c.moveTo(...q);}};
+  shape(a=>tideAt(a,e)); c.fillStyle='rgba(63,182,238,.45)'; c.fill(); c.strokeStyle='#8fd8fb'; c.lineWidth=1.8; c.stroke();
+  // 地球：陸地跟著自轉，左半邊是晚上
+  const rot=manA(hour); disc(c,cx,cy,R,'#2562b8');
+  c.save(); c.beginPath(); c.arc(cx,cy,R,0,TAU); c.clip(); c.fillStyle='#4f9d58';
+  for(const b of LAND){c.beginPath(); b.forEach(([x,y],i)=>{const q=P(Math.atan2(y,x)/DEG+rot,Math.hypot(x,y)*R); i?c.lineTo(...q):c.moveTo(...q);}); c.fill();}
+  c.fillStyle='rgba(4,10,24,.5)'; c.fillRect(cx-R,cy-R,R,R*2); c.restore();
+  c.strokeStyle='#fff'; c.lineWidth=1.3; c.beginPath(); c.arc(cx,cy,R,0,TAU); c.stroke();
+  // 自轉方向
+  c.lineWidth=small?2:2.6; for(const a of [20,200]){c.beginPath(); c.arc(cx,cy,R*.5,-a*DEG,-(a+115)*DEG,true); c.stroke(); const b=a+115; head(c,...P(b,R*.5),-Math.sin(b*DEG),-Math.cos(b*DEG),small?6:8,'#fff');}
+  if($('split').checked){
+    c.setLineDash([5,4]); c.lineWidth=2; c.strokeStyle='#fff'; shape(a=>M*cos2(a-e)); c.stroke(); c.strokeStyle=C.gold; shape(a=>S*cos2(a)); c.stroke(); c.setLineDash([]);
+  }
+  // 滿潮、乾潮
+  const pk=peak(e), hR=R*(1.33+amp(e)*.14), lR=R*(1.33-amp(e)*.14), off=R*.62;
+  for(const [a,t,col] of [[pk,'滿潮','#8fe0ff'],[pk+180,'滿潮','#8fe0ff'],[pk+90,'乾潮',C.muted],[pk-90,'乾潮',C.muted]]){
+    const q=P(a,Math.max((t==='滿潮'?hR:lR)+off,R*2.32)); text(c,t,q[0],q[1]+5,col,'center',FB);
+  }
+  // 小人與碼頭：海水淹到碼頭的高度就是水位
+  const ua=[Math.cos(rot*DEG),-Math.sin(rot*DEG)], b0=P(rot,R*.97), b1=P(rot,R*1.68);
+  c.strokeStyle='#d9c7a0'; c.lineWidth=R*.1; seg(c,...b0,...b1); c.lineWidth=R*.07; seg(c,b1[0]-ua[1]*R*.17,b1[1]+ua[0]*R*.17,b1[0]+ua[1]*R*.17,b1[1]-ua[0]*R*.17);
+  c.strokeStyle='#a48c5a'; c.lineWidth=R*.1; seg(c,...P(rot,R*(1.33-NEAP*.14)),...P(rot,R*(1.33+NEAP*.14)));   // 深色段：小潮的乾潮到滿潮
+  person(c,...b1,...ua,R*.3);
+  // 四個位置與現在的月球；亮面永遠朝太陽
+  const moon=(x,y,al)=>{c.globalAlpha=al; disc(c,x,y,r,'#4a5258'); c.fillStyle='#fff3c4'; c.beginPath(); c.arc(x,y,r,-Math.PI/2,Math.PI/2); c.fill(); c.globalAlpha=1;};
+  const lab=(p,x,y,on)=>{const v=p.e%180===90, col=on?(v?C.neap:C.spring):C.muted; text(c,p.name,v?x+r+8:x,v?y+5:y+r+(small?14:20),col,v?'left':'center',(on?'700 ':'')+F);};
+  let at=null;
+  for(const p of PH){const q=P(p.e,O), on=Math.abs(wrap(e-p.e))<14; if(on) at=p; else moon(...q,.35); lab(p,...q,on);}
+  moon(mx,my,1); c.strokeStyle='#fff'; c.lineWidth=2; c.beginPath(); c.arc(mx,my,r+3,0,TAU); c.stroke();
+  if(!at) text(c,'月球',mx,my+r+(small?14:20),C.fg,'center',FB);
+  const k=kind(e); text(c,k==='spring'?'大潮':k==='neap'?'小潮':'大潮和小潮之間',12,small?22:30,k?C[k]:C.fg,'left','700 '+(k?(small?17:22):(small?13:16))+'px');
+}
+
+// ---------- 港口剖面
+function drawPort(){
+  const {c,w,h}=fit($('port')), small=w<420, F=(small?11:13)+'px', FB='700 '+F;
+  const y0=h*.6, pm=h*.087, Y=v=>y0-v*pm, lv=level(hour), wy=Y(lv), a=amp(e), hy=Y(a), ly=Y(-a), px=w*.8, dk=Y(2.8);
+  // 天空亮度跟著時間
+  const day=Math.min(1,Math.max(0,Math.cos(manA(hour)*DEG)*1.8+.45)), mix=(p,q)=>`rgb(${p.map((v,i)=>Math.round(v+(q[i]-v)*day))})`;
+  const g=c.createLinearGradient(0,0,0,y0); g.addColorStop(0,mix([10,18,40],[45,108,160])); g.addColorStop(1,mix([32,44,74],[128,182,212])); c.fillStyle=g; c.fillRect(0,0,w,h);
+  // 海水
+  const sg=c.createLinearGradient(0,wy,0,h); sg.addColorStop(0,mix([22,92,140],[36,146,206])); sg.addColorStop(1,mix([8,36,74],[12,70,134])); c.fillStyle=sg;
+  c.beginPath(); c.moveTo(0,h); for(let x=0;x<=w;x+=6) c.lineTo(x,wy+Math.sin(x*.06+hour*5)*1.3); c.lineTo(w,wy); c.lineTo(w,h); c.fill();
+  // 沙灘：滿潮線以下、還沒被淹到的部分是濕沙
+  const bx=.5*w, by=x=>h*(.33+.6*Math.pow(Math.min(x/bx,1),.85)), beach=()=>{c.beginPath(); c.moveTo(0,h); for(let i=0;i<=30;i++) c.lineTo(bx*i/30,by(bx*i/30)); c.lineTo(w,h*.95); c.lineTo(w,h); c.closePath();};
+  c.fillStyle=mix([120,92,52],[214,176,112]); beach(); c.fill();
+  c.save(); beach(); c.clip(); c.fillStyle='rgba(84,56,24,.55)'; c.fillRect(0,hy,w,h); c.fillStyle='rgba(16,80,140,.35)'; c.fillRect(0,wy,w,h); c.restore();
+  // 碼頭與水尺
+  c.fillStyle=mix([70,76,84],[142,148,154]); c.fillRect(px,dk,w-px,h-dk); c.fillStyle=mix([96,102,110],[186,190,194]); c.fillRect(px-w*.012,dk,w-px+w*.012,h*.03);
+  c.fillStyle='rgba(16,80,140,.35)'; c.fillRect(px,wy,w-px,h-wy);
+  c.fillStyle='#f4f1e6'; c.fillRect(px+3,Y(2.4),w*.028,Y(-2.6)-Y(2.4));
+  c.fillStyle='#c9b27e'; c.fillRect(px+3,Y(NEAP),w*.028,Y(-NEAP)-Y(NEAP));   // 深色段：小潮的乾潮到滿潮
+  for(let v=-2;v<=2;v++){c.strokeStyle='#223'; c.lineWidth=1.5; seg(c,px+3,Y(v),px+3+w*.028,Y(v)); text(c,v?sgn(v).replace('.0',''):'0',px+w*.028+9,Y(v)+4,'#fff','left',(small?10:12)+'px','rgba(6,17,26,.55)');}
+  // 小人：和左圖同一個人
+  person(c,w*.92,dk,0,-1,h*.17);
+  // 船隨水位升降，纜繩繫在碼頭
+  const sx=w*.685, L=w*.15, H=h*.055, tilt=Math.sin(hour*4)*.02;
+  c.strokeStyle='#e9dcc0'; c.lineWidth=1.5; c.beginPath(); c.moveTo(px,dk+h*.02); c.quadraticCurveTo(px-w*.012,Math.max(dk,wy-H)+h*.06,sx+L*.48,wy-H*.9); c.stroke();
+  c.save(); c.translate(sx,wy); c.rotate(tilt); c.fillStyle='#d9534a'; c.beginPath(); c.moveTo(-L/2,-H); c.lineTo(L/2,-H); c.lineTo(L*.36,H*.55); c.lineTo(-L*.36,H*.55); c.closePath(); c.fill();
+  c.fillStyle='#f4f1e6'; c.fillRect(-L*.18,-H*2.1,L*.36,H*1.1); c.fillStyle='#2b6f8f'; c.fillRect(-L*.11,-H*1.85,L*.22,H*.5); c.restore();
+  // 滿潮、乾潮水位與潮差
+  c.strokeStyle='#fff'; c.lineWidth=1.5; c.setLineDash([6,5]); const beachX=y=>{let x=0; while(x<bx&&by(x)<y) x+=2; return x;};
+  seg(c,beachX(hy),hy,px,hy); seg(c,beachX(ly),ly,px,ly); c.setLineDash([]);
+  const hl='rgba(6,17,26,.6)', ax=w*.55; text(c,'滿潮時的海水面',w*(small?.13:.16),hy-7,'#fff','left',FB,hl); text(c,'乾潮時的海水面',w*(small?.44:.46),ly+(small?15:19),'#fff','left',FB,hl);
+  c.strokeStyle=C.gold; c.lineWidth=3; seg(c,ax,hy+8,ax,ly-8); head(c,ax,hy+8,0,-1,7,C.gold); head(c,ax,ly-8,0,1,7,C.gold);
+  text(c,`潮差 ${(2*a).toFixed(1)} 公尺`,ax-10,y0+5,C.gold,'right','700 '+(small?12:15)+'px',hl);
+  // 現在水位的指標
+  c.fillStyle=C.person; c.beginPath(); c.moveTo(px+2,wy); c.lineTo(px-9,wy-6); c.lineTo(px-9,wy+6); c.fill();
+  // 左上角：月相與漲退潮
+  phaseIcon(c,small?20:26,small?20:26,small?11:15,e); const k=kind(e);
+  text(c,phaseName(e)+(k?(k==='spring'?'，大潮':'，小潮'):''),small?38:50,small?25:32,k?C[k]:'#fff','left','700 '+(small?13:16)+'px',hl);
+  text(c,hhmm(hour)+' '+stateName(),w-10,small?20:24,'#fff','right','700 '+(small?12:15)+'px',hl);
+}
+function stateName(){
+  const v=level(hour)/amp(e); if(v>.985) return '滿潮'; if(v<-.985) return '乾潮';
+  return level(hour+.05)>level(hour)?'漲潮中 ↑':'退潮中 ↓';
+}
+
+// ---------- 一天的水位
+const PAD=w=>({l:w<460?32:38,r:12,t:28,b:40});
+function tip(c,w,x,y,rows){                                      // 游標旁的讀數
+  c.font='13px '+FONT; const W0=Math.max(...rows.map(r=>c.measureText(r).width))+16, H=rows.length*18+8, X=x+W0+12>w?x-W0-10:x+10, Y=Math.max(4,y);
+  c.fillStyle='rgba(17,37,47,.96)'; c.strokeStyle=C.muted; c.lineWidth=1; c.beginPath(); c.roundRect(X,Y,W0,H,5); c.fill(); c.stroke();
+  rows.forEach((r,i)=>text(c,r,X+8,Y+18+i*18,C.fg,'left','13px',NOH));
+}
+function axis(c,w,h,p,Y,small){
+  for(const v of [-2,0,2]){c.strokeStyle=v?'rgba(147,175,188,.16)':'rgba(147,175,188,.45)'; c.lineWidth=1; seg(c,p.l,Y(v),w-p.r,Y(v)); text(c,sgn(v).replace('.0',''),p.l-6,Y(v)+4,C.muted,'right','12px');}
+  text(c,'公尺',4,14,C.muted,'left','11px');
+}
+function drawDay(){
+  const {c,w,h}=fit($('day')), p=PAD(w), small=w<460, X=t=>p.l+t/24*(w-p.l-p.r), Y=v=>p.t+(MAX+.2-v)/(2*MAX+.4)*(h-p.t-p.b), x=extremes();
+  axis(c,w,h,p,Y);
+  for(let t=0;t<=24;t+=6) text(c,t+' 時',X(t)+(t===24?-2:0),h-7,C.muted,t===24?'right':t?'center':'left','12px');
+  const path=()=>{c.beginPath(); for(let i=0;i<=144;i++){const t=i/6; i?c.lineTo(X(t),Y(level(t))):c.moveTo(X(t),Y(level(t)));}};
+  path(); c.lineTo(X(24),Y(-MAX)); c.lineTo(X(0),Y(-MAX)); c.fillStyle='rgba(63,182,238,.12)'; c.fill(); path(); c.strokeStyle=C.sea; c.lineWidth=2; c.stroke();
+  const mark=(t,n,up)=>{const y=Y(level(t)), tx=Math.min(Math.max(X(t),p.l+36),w-p.r-36); disc(c,X(t),y,4,C.sea); text(c,n+' '+hhmm(t),tx,up?y-9:y+17,C.fg,'center',(small?11:12)+'px');};
+  if(!(mode==='month'&&playing)){x.hi.forEach(t=>mark(t,'滿潮',true)); x.lo.forEach(t=>mark(t,'乾潮',false));}   // 快轉時不標時刻，避免閃爍
+  const nx=X(hour), ny=Y(level(hour)); c.strokeStyle='rgba(255,107,90,.7)'; c.lineWidth=1.3; seg(c,nx,p.t-8,nx,h-p.b); disc(c,nx,ny,7,C.bg); disc(c,nx,ny,5.5,C.person);
+  if(hovD!==null){const t=hovD, y=Y(level(t)); c.strokeStyle='rgba(230,241,246,.5)'; c.lineWidth=1; seg(c,X(t),p.t,X(t),h-p.b); disc(c,X(t),y,4,'#fff'); tip(c,w,X(t),p.t,[hhmm(t),'水位 '+sgn(level(t))+' 公尺']);}
+}
+// ---------- 一個月的水位
+function drawMonth(){
+  const {c,w,h}=fit($('month')), p={l:w<460?32:38,r:14,t:30,b:44}, small=w<460, X=m=>p.l+m/360*(w-p.l-p.r), Y=v=>p.t+(MAX+.1-v)/(2*MAX+.2)*(h-p.t-p.b);
+  c.beginPath(); for(let m=0;m<=360;m+=3) m?c.lineTo(X(m),Y(amp(m))):c.moveTo(X(m),Y(amp(m))); for(let m=360;m>=0;m-=3) c.lineTo(X(m),Y(-amp(m))); c.fillStyle='rgba(63,182,238,.14)'; c.fill();
+  axis(c,w,h,p,Y);
+  c.strokeStyle=C.sea; c.lineWidth=small?1:1.6; c.beginPath(); const T=SYN*24; for(let i=0;i<=T*2;i++){const t=i/2, y=Y(tideAt(manA(t),W*t)); i?c.lineTo(X(W*t),y):c.moveTo(X(0),y);} c.stroke();
+  for(let i=0;i<5;i++){
+    const m=i*90, q=PH[i%4], sp=i%2===0, x=X(m), al=i===0?'left':i===4?'right':'center', ix=i===0?x+8:i===4?x-8:x;
+    text(c,sp?'大潮':'小潮',x,18,sp?C.spring:C.neap,al,'700 13px'); phaseIcon(c,ix,h-31,7,m); text(c,q.name,x,h-7,C.muted,al,'12px');
+  }
+  const x=X(mod(e)), a=amp(e); c.strokeStyle=C.person; c.lineWidth=2.5; seg(c,x,Y(a),x,Y(-a)); for(const v of [a,-a]){disc(c,x,Y(v),6,C.bg); disc(c,x,Y(v),4.5,C.person);}
+  if(hovM!==null){const m=hovM, k=X(m); c.strokeStyle='rgba(230,241,246,.5)'; c.lineWidth=1; seg(c,k,p.t,k,h-p.b); tip(c,w,k,p.t+4,[`新月後 ${(m/360*SYN).toFixed(1)} 天，${phaseName(m)}`,`潮差 ${(2*amp(m)).toFixed(1)} 公尺`]);}
+}
+
+// ---------- 數據
+const all=s=>[...root.querySelectorAll(s)], set=(id,t)=>{const n=$(id); if(n.textContent!==t) n.textContent=t;};
+function drawStatus(){
+  const k=kind(e), b=$('banner'), x=extremes(), fast=mode==='month'&&playing, cur=near();
+  set('banner',k==='spring'?'大潮：太陽、地球、月球接近一直線，作用互相加強':k==='neap'?'小潮：太陽和月球接近直角，作用互相抵消一部分':cos2(e+4)>cos2(e)?'小潮過後，潮差一天比一天大':'大潮過後，潮差一天比一天小');
+  k?b.style.setProperty('--c',`var(--${k})`):b.style.removeProperty('--c');
+  set('phase',`${phaseName(e)}（新月後約 ${(mod(e)/360*SYN).toFixed(0)} 天）`); set('clock',hhmm(hour)); set('state',`${stateName()}，水位 ${sgn(level(hour))} 公尺`);
+  set('hi',fast?'快轉中，按暫停可看時刻':x.hi.map(hhmm).join('、')); set('lo',fast?'快轉中，按暫停可看時刻':x.lo.map(hhmm).join('、'));
+  set('range',`${(2*amp(e)).toFixed(1)} 公尺（最大 ${(2*MAX).toFixed(1)}，最小 ${(2*(M-S)).toFixed(1)}）`);
+  set('moonVal',Math.round(mod(e))%360+'°'); set('timeVal',hhmm(hour)); $('time').value=hour; $('moon').value=mod(e);
+  all('[data-e]').forEach(n=>n.setAttribute('aria-pressed',String(!!cur&&+n.dataset.e===cur.e)));
+  all('tr').forEach(r=>[...r.children].forEach((n,j)=>n.classList.toggle('on',(j===1&&k==='spring')||(j===2&&k==='neap'))));
+}
+function render(){if(root.hidden||!sys.clientWidth) return; drawSys(); drawPort(); drawDay(); drawMonth(); drawStatus();}
+
+// ---------- 控制
+function setPlay(v){playing=v; $('play').textContent=v?'暫停':'播放';}
+function setAuto(v){auto=v; all('[data-a]').forEach(n=>n.setAttribute('aria-pressed',String((n.dataset.a==='1')===v)));}
+function setMode(m){mode=m; all('[data-m]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.m===m))); showSpeed();}
+function showSpeed(){speed=+$('speed').value; const v=(mode==='day'?2:12)*speed; $('speedVal').textContent=`每秒 ${v} 小時`;}
+function hold(){tween=null; setAuto(false); if(mode==='month') setMode('day');}   // 手動擺放後，月球停在那裡，看小人的一天
+function goTo(m){hold(); if(reduce){e=mod(m); render(); return;} const d=wrap(m-e); tween={a:e,d,t:0,T:.4+Math.abs(d)/180}; }
+function step(dh){hour+=dh; if(auto) e=mod(e+W*dh); while(hour>=24) hour-=24; while(hour<0) hour+=24;}
+all('[data-e]').forEach(n=>n.addEventListener('click',()=>goTo(+n.dataset.e)));
+all('[data-m]').forEach(n=>n.addEventListener('click',()=>{tween=null; setMode(n.dataset.m); if(mode==='month') setAuto(true); setPlay(true); render();}));
+all('[data-a]').forEach(n=>n.addEventListener('click',()=>{tween=null; setAuto(n.dataset.a==='1'); if(!auto&&mode==='month') setMode('day'); render();}));
+$('play').addEventListener('click',()=>{setPlay(!playing); render();});
+$('speed').addEventListener('input',showSpeed);
+$('split').addEventListener('change',()=>{$('splitLg').hidden=!$('split').checked; render();});
+$('moon').addEventListener('input',ev=>{hold(); e=+ev.target.value; render();});
+$('time').addEventListener('input',ev=>{setPlay(false); step(+ev.target.value-hour); render();});
+
+// ---------- 拖動月球
+const pos=(cv,ev)=>{const r=cv.getBoundingClientRect(); return [ev.clientX-r.left,ev.clientY-r.top];};
+const spot=ev=>{const [x,y]=pos(sys,ev), D=dims(), d=Math.hypot(x-D.cx,y-D.cy), a=mod(Math.atan2(D.cy-y,x-D.cx)/DEG), tol=Math.max(D.r*1.6,24);
+  const at=m=>Math.hypot(x-D.cx-D.O*Math.cos(m*DEG),y-D.cy+D.O*Math.sin(m*DEG))<tol; return {a,moon:at(e),ph:PH.find(p=>at(p.e)),ring:Math.abs(d-D.O)<tol};};
+const snap=a=>{const p=PH.find(p=>Math.abs(wrap(a-p.e))<3); return p?p.e:a;};
+sys.addEventListener('touchstart',ev=>{if(ev.touches.length===1&&spot(ev.touches[0]).moon) ev.preventDefault();},{passive:false});
+sys.addEventListener('pointerdown',ev=>{
+  if(ev.button) return; const s=spot(ev);
+  if(s.moon){hold(); drag=true; sys.setPointerCapture(ev.pointerId); sys.style.cursor='grabbing';}
+});
+sys.addEventListener('click',ev=>{if(dragged){dragged=false; return;} const s=spot(ev); if(s.moon) return; if(s.ph) goTo(s.ph.e); else if(s.ring) goTo(s.a);});
+let dragged=false;
+sys.addEventListener('pointermove',ev=>{const s=spot(ev); if(!drag){sys.style.cursor=s.moon?'grab':s.ring?'pointer':'default'; return;} dragged=true; e=snap(s.a); render();});
+for(const n of ['pointerup','pointercancel']) sys.addEventListener(n,()=>{if(drag){drag=false; sys.style.cursor=''; setTimeout(()=>dragged=false,0);}});
+// ---------- 圖表的游標讀數與點選
+const frac=(cv,ev,r)=>{const [x]=pos(cv,ev), w=cv.clientWidth, l=w<460?32:38; return Math.min(Math.max((x-l)/(w-l-r),0),1);};
+$('day').addEventListener('pointermove',ev=>{hovD=Math.min(frac($('day'),ev,12)*24,23.99); render();});
+$('day').addEventListener('pointerleave',()=>{hovD=null; render();});
+$('day').addEventListener('click',ev=>{setPlay(false); step(Math.min(frac($('day'),ev,12)*24,23.99)-hour); render();});
+$('month').addEventListener('pointermove',ev=>{hovM=frac($('month'),ev,14)*360; render();});
+$('month').addEventListener('pointerleave',()=>{hovM=null; render();});
+$('month').addEventListener('click',ev=>goTo(snap(mod(frac($('month'),ev,14)*360))));
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min((now-last)/1000,.1); last=now;
+  if(!root.hidden&&(playing||tween)){
+    if(tween){tween.t+=dt; const u=Math.min(tween.t/tween.T,1); e=mod(tween.a+tween.d*u*u*(3-2*u)); if(u===1) tween=null;}
+    if(playing) step((mode==='day'?2:12)*speed*dt);
+    render();
+  }
+  requestAnimationFrame(frame);
+}
+setMode('day'); setAuto(true); setPlay(playing);
+new ResizeObserver(render).observe(root);
+if(document.fonts) document.fonts.ready.then(render);
+requestAnimationFrame(frame);
+})();
+</script>
+</section>
+
+<script>
+(()=>{
+  const tabs={moon:document.getElementById('tab-moon'),ecl:document.getElementById('tab-ecl'),mer:document.getElementById('tab-mer'),sun:document.getElementById('tab-sun'),tide:document.getElementById('tab-tide')};
   function show(name){
     for(const k in tabs){const on=k===name; tabs[k].setAttribute('aria-selected',on); document.getElementById(k).hidden=!on;}
     document.body.dataset.tab=name;
@@ -2190,10 +2628,11 @@ requestAnimationFrame(frame);
   tabs.ecl.addEventListener('click',()=>show('ecl'));
   tabs.mer.addEventListener('click',()=>show('mer'));
   tabs.sun.addEventListener('click',()=>show('sun'));
+  tabs.tide.addEventListener('click',()=>show('tide'));
   document.querySelector('.tabs').addEventListener('keydown',e=>{
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const ks=Object.keys(tabs), n=ks[(ks.indexOf(document.body.dataset.tab)+(e.key==='ArrowRight'?1:ks.length-1))%ks.length]; show(n); tabs[n].focus();}
   });
-  const h=location.hash.slice(1); if(h==='ecl'||h==='mer'||h==='sun') show(h);
+  const h=location.hash.slice(1); if(h==='ecl'||h==='mer'||h==='sun'||h==='tide') show(h);
 })();
 </script>
 </body>
